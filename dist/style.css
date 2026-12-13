@@ -12,3 +12,27 @@ main.wrap{display:grid;grid-template-columns:1.42fr 1fr;gap:20px;margin:28px aut
 @media(max-width:560px){.instrument{left:9px;top:10px}footer{top:10px;right:7px}#model{top:30px}}
 #pins{position:absolute;right:19px;top:54px;font-size:13px;color:#cfdbdf;z-index:2;padding:8px 10px;background:#192226;border:1px solid #364246}#model>i:before{content:'';position:absolute;left:-4px;top:-4px;width:8px;height:8px;border:1px solid #fff;background:var(--mint);border-radius:50%}#loader{position:absolute;top:50%;width:100%;text-align:center;color:var(--mint)}#viewer{min-height:clamp(560px,68vh,830px)}.pin{font-size:13px}
 @media(max-width:760px){#viewer{min-height:440px;height:55vh}#pins{right:9px;font-size:12px;top:50px}.pin{font-size:11px}}
+#alias:not(:empty){color:var(--muted);font-size:15px;margin-top:4px}
+.settings,#notation,#extras>div{display:flex;align-items:center;gap:9px}
+#notation{gap:2px;padding:4px;background:#0e1114;border-radius:11px}
+#notation button{font-size:22px;width:36px;height:32px;color:#b3bec5;border-radius:8px}
+#notation button[aria-pressed=true]{background:#203c35;color:var(--mint)}
+#extras:not(:empty){margin:0 0 17px}
+#extras strong{font-size:15px;margin:0 0 9px}
+#extras>div{flex-wrap:wrap;gap:7px}
+#extras button{align-items:flex-start;flex-flow:column;gap:3px;background:#29261f;border:1px solid #514633;padding:8px 12px;color:#ffd187;flex:1 0 auto}
+#extras button b{font-size:15px}
+#extras button span{font-size:13px;color:#d6d1c9}
+#extras button[aria-pressed=true],#extras button:hover{border-color:#ffd187}
+.pin.extra{width:auto;padding:2px 7px;background:#ffd187;color:#38270e;box-shadow:0 0 0 3px #ffcf8829;border-color:#fff0cc;white-space:nowrap;pointer-events:auto;cursor:zoom-in}
+#model>i.extra:before{background:#ffd187}
+.pin.extra.focused{cursor:zoom-out}
+.info{padding-block:22px}
+#hands{gap:17px;padding:16px 0}
+.octave{margin:16px 0}
+#note{font-size:clamp(46px,5vw,62px)}
+@media(max-width:1050px){.info{padding-inline:18px}#listen{padding:12px;font-size:14px}}
+@media(max-width:760px){.settings{width:100%;justify-content:space-between}#tabs button{padding:7px 8px}#notation button{width:30px}#keys button{font-size:14px}.pin.extra{height:22px}.keyboard{padding-inline:10px}#extras button span{font-size:12px}}
+@media(max-width:370px){#tabs button{padding-inline:5px;font-size:13px}#keys{grid-template-columns:repeat(5,1fr)}#listen{padding:10px;font-size:13px}.hand{grid-template-columns:1.35fr repeat(4,1fr)}.finger{font-size:11px}}
+.pin[hidden],#model i[hidden]{display:none!important}
+#extras strong{display:flex;justify-content:space-between;align-items:center}#extras small{background:none;border:none;color:var(--muted);font-weight:400;padding:0}

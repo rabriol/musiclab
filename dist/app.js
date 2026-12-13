@@ -1,19 +1,32 @@
+import {keys as aux,natural,sharp} from './guia.js'
 const $=s=>document.querySelector('#'+s)
 function icon(path){return '<svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="'+path+'"/></svg>'}
 for(let [id,d] of Object.entries({listen:'M3 9h4l5-4v14l-5-4H3z M16 8q4 4 0 8 M19 5q7 7 0 14',help:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M9 9a3 3 0 1 1 4 3q-1 .4-1 2M12 17h.01',reset:'M3 4v6h6 M3 10a9 9 0 1 1 2 8',drag:'M5 7C-2 10 1 16 12 16s14-6 7-9 M9 12l4 4-4 4 M12 3v6',explore:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',train:'M9 17V5l11-2v12 M9 17a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0M20 15a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0'}))$(id).insertAdjacentHTML('afterbegin',icon(d))
 $('help').onclick=()=>document.querySelector('dialog').showModal();$('close').onclick=()=>document.querySelector('dialog').close()
-const notes=['Dó','Dó♯','Ré','Mi♭','Mi','Fá','Fá♯','Sol','Sol♯','Lá','Si♭','Si'],ranges=[[58,71],[72,83],[84,89]], name=n=>notes[n%12],oct=n=>Math.floor(n/12)-1
+let flats=true,focusKey=()=>{}
+const notes=()=>flats?natural:sharp
+const ranges=[[58,71],[72,83],[84,89]], name=n=>notes()[n%12],oct=n=>Math.floor(n/12)-1
 const base=['2','','123567','123567e','12356','1235','1236','123','123G','12','1bis','1']
 function fing(n){if(n<62)return '123567'+['cb','cB','c','cC'][n-58];if(n>=86)return 'O'+['D','DE','DEs','DEFs'][n-86];return (n>=74?'O':'')+base[n%12]}
-const tips={58:'Mínimo esquerdo na chave de Si♭ grave e mínimo direito na de Dó grave.',59:'Mínimo esquerdo na chave de Si grave e mínimo direito na de Dó grave.',60:'Use o mínimo direito na chave de Dó grave. Relaxe a garganta e mantenha o ar constante.',61:'Use o mínimo esquerdo na chave de Dó♯ grave e o mínimo direito na de Dó grave.',86:'Acione a chave de Ré com a palma esquerda.',87:'Pressione as chaves de Ré e Mi♭ com a palma esquerda.',88:'Use a palma esquerda em Ré e Mi♭ e a lateral do indicador direito na chave de Mi agudo.',89:'Use a palma esquerda em Ré, Mi♭ e Fá e a lateral do indicador direito em Mi agudo.'}
+const tips={58:'Mínimo esquerdo na chave de Si♭ grave e mínimo direito na de Dó grave.',59:'Mínimo esquerdo na chave de Si grave e mínimo direito na de Dó grave.',60:'Use o mínimo direito na chave de Dó grave. Relaxe a garganta e mantenha o ar constante.',61:'Use o mínimo esquerdo na chave de Dó♯ grave e o mínimo direito na de Dó grave.',86:'Acione a chave de Ré com a palma esquerda.',87:'Pressione as chaves de Ré e Mi♭ com a palma esquerda.',88:'Acione Ré e Mi♭ com a palma esquerda. Use a lateral do indicador direito sem pressionar a pérola 5.',89:'Use as três chaves de palma e o Mi lateral. Deixe a pérola 5 livre.'}
 let n=67,range=0,quiz=false,done=false,highlight=()=>{}
+function spelling(useFlats){
+ flats=useFlats
+ for(const [id,value] of [['flat',flats],['sharp',!flats]])$(id).setAttribute('aria-pressed',value)
+ const alt=(flats?sharp:natural)[n%12]
+ $('alias').textContent=(!quiz||done)&&alt!==name(n)?'Também '+alt+oct(n):''
+ if(!quiz||done)$('note').innerHTML=name(n)+'<span>'+oct(n)+'</span>'
+ ;[...$('keys').children].forEach((b,j)=>{const i=ranges[range][0]+j;b.innerHTML=name(i)+'<sub>'+oct(i)+'</sub>'})
+}
+$('flat').onclick=()=>spelling(true)
+$('sharp').onclick=()=>spelling(false)
 function show(){
  let f=fing(n),hint=tips[n]||['Use só o dedo médio da mão esquerda nas chaves principais.','Deixe livres todas as chaves principais. Mantenha os dedos perto das pérolas.','Feche as seis chaves principais com as pontas dos dedos, sem fazer força.','Pressione também a chave de Mi♭ com o mínimo direito.','Deixe o anelar direito livre e mantenha os outros dedos relaxados.','Na mão direita, pressione apenas a chave do indicador.','Na mão direita, use apenas o dedo médio. Deixe o indicador solto.','Pressione as três chaves principais da mão esquerda. Deixe a mão direita relaxada.','Acione a chave de Sol♯ com o mínimo esquerdo.','Pressione o indicador e o médio da mão esquerda. Mantenha o anelar livre.','Cubra a chave de Si e a pequena chave bis com o mesmo indicador esquerdo.','Use apenas o indicador esquerdo nas chaves principais.'][n%12]
  $('label').textContent=quiz?'QUAL É A NOTA?':'NOTA SELECIONADA'
  $('note').innerHTML=quiz&&!done?'?':name(n)+'<span>'+oct(n)+'</span>'
  $('hands').innerHTML=['esquerda','direita'].map((h,j)=>'<div class="hand"><strong>Mão<br>'+h+'</strong>'+['Indicador','Médio','Anelar','Mínimo'].map((d,i)=>{
  let k=i+1+j*4,on=k===4?/[GCBb]/.test(f.replace('bis','')):k===8?/[ce]/.test(f):f.includes(k)||k===5&&f.includes('s')&&!f.includes('bis')
- return '<div class="finger '+(on?'on':'')+'" aria-label="'+d+(on?' pressionado':' livre')+'"><b>'+k+'</b>'+d+'</div>'}).join('')+'</div>').join('')
+ return '<div class="finger '+(on?'on':'')+'" aria-label="'+d+(on?' pressionado':' livre')+'"><b>'+k+'</b>'+(k===5&&n>=88?'Ind. lateral':d)+'</div>'}).join('')+'</div>').join('')
  $('oct').className=f.includes('O')?'on':'';$('oct').textContent=f.includes('O')?'Use o polegar esquerdo':'Solta'
  $('tip').innerHTML=icon('M9 18h6M10 21h4M9 15c0-3-4-3-4-8a7 7 0 0 1 14 0c0 5-4 5-4 8z')+(quiz&&!done?'Observe os dedos em verde e a chave de oitava. Escolha a nota correspondente.':hint)
  $('tabs').replaceChildren();$('keys').replaceChildren();$('feedback').textContent=''
@@ -21,7 +34,22 @@ function show(){
  ;['Graves','Médias','Agudas'].forEach((t,i)=>{let b=document.createElement('button');b.textContent=t;b.className=range===i?'active':'';b.onclick=()=>{range=i;if(quiz)random();else{n=ranges[i][0];show()}};$('tabs').append(b)})
  for(let i=ranges[range][0];i<=ranges[range][1];i++){let b=document.createElement('button');b.className=i===n&&(!quiz||done)?'active':name(i).length>2&&/[♭♯]/.test(name(i))?'sharp':'';b.innerHTML=name(i)+'<sub>'+oct(i)+'</sub>';b.onclick=()=>{
  if(!quiz){n=i;show()}else if(!done){if(i!==n){$('feedback').textContent='Tente de novo. Compare as chaves pressionadas.';b.style.borderColor='#ed886c'}else{done=true;show();$('feedback').innerHTML='Acertou! <button id="next">Próxima nota</button>';$('next').onclick=random}}};$('keys').append(b)}
- highlight(f.replace('bis','').split('').concat(f.includes('bis')?['bis']:[]))
+ spelling(flats)
+ const ids=f.replace('bis','').split('').concat(f.includes('bis')?['bis']:[])
+ const others=ids.filter(k=>aux[k])
+ $('extras').replaceChildren()
+ if(others.length){
+  let title=document.createElement('strong');title.innerHTML='Chaves auxiliares <small>Toque para ampliar</small>';$('extras').append(title)
+  let list=document.createElement('div');$('extras').append(list)
+  for(const k of others){
+   let b=document.createElement('button'),[label,hand]=aux[k]
+   b.dataset.focus=k;b.setAttribute('aria-pressed','false')
+   b.title='Toque para ampliar ou voltar';b.innerHTML='<b>'+label+'</b><span>'+hand+'</span>'
+   b.onclick=()=>{focusKey(k);if(matchMedia('(max-width:760px)').matches)$('viewer').scrollIntoView({block:'center'})}
+   list.append(b)
+  }
+ }
+ highlight(ids)
 }
 function random(){let [a,b]=ranges[range],old=n;do n=a+Math.floor(Math.random()*(b-a+1));while(n===old);done=false;show()}
 function mode(q){quiz=q;done=false;$('explore').className=q?'':'active';$('train').className=q?'active':'';q?random():show()}
@@ -34,4 +62,4 @@ $('listen').onclick=()=>{
  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.24,t+.065);g.gain.linearRampToValueAtTime(.18,t+.9);g.gain.exponentialRampToValueAtTime(.0001,t+1.4);o.connect(g).connect(audio.destination);o.start();o.stop(t+1.45)
 }
 show()
-import('./model.js').then(m=>{highlight=m.highlight;show()}).catch(e=>{console.error(e);$('model').innerHTML='<p style="padding:90px 25px">Ative o WebGL no navegador para ver o sax 3D. O guia de dedos continua disponível.</p>'})
+import('./model.js').then(m=>{highlight=m.highlight;focusKey=m.focusKey;show()}).catch(e=>{console.error(e);$('model').innerHTML='<p style="padding:90px 25px">Ative o WebGL no navegador para ver o sax 3D. O guia de dedos continua disponível.</p>'})
