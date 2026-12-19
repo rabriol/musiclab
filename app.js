@@ -276,10 +276,24 @@ function loadScore(resume){
 }
 $('verse').onchange=()=>loadScore(playing||pending)
 $('song').onchange=()=>{ $('verse').value='all';loadScore(false) }
+function updateTempo(){
+ const tempo=$('tempo'),value=Number(tempo.value)
+ $('bpm').textContent=value+' BPM'
+ $('tempo-down').disabled=value<=Number(tempo.min)
+ $('tempo-up').disabled=value>=Number(tempo.max)
+}
+function changeTempo(delta){
+ const tempo=$('tempo'),previous=Number(tempo.value)
+ tempo.value=String(Math.min(Number(tempo.max),Math.max(Number(tempo.min),previous+delta)))
+ if(Number(tempo.value)!==previous)$('tempo').oninput()
+}
 $('tempo').oninput=()=>{
- $('bpm').textContent=$('tempo').value+' BPM'
+ updateTempo()
  if(playing){pause();start()}
 }
+$('tempo-down').onclick=()=>changeTempo(-1)
+$('tempo-up').onclick=()=>changeTempo(1)
+updateTempo()
 $('scores').onclick=()=>{
  if(scoring)return
  savedFlats=flats;flats=true;quiz=done=false;scoring=true
