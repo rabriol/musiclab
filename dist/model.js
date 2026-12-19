@@ -10,8 +10,11 @@ cam.position.set(0,0,50)
 const [asset,env]=await Promise.all([new GLTFLoader().loadAsync('./alto.glb'),new RGBELoader().loadAsync('./studio.hdr')])
 env.mapping=T.EquirectangularReflectionMapping;scene.environment=env
 const group=asset.scene,anchors={},mint=new T.MeshStandardMaterial({color:0x3affbf,emissive:0x007044,roughness:.24})
+const lacquer=[];let silverFinish
 group.traverse(o=>{if(o.isMesh){
  o.material.side=T.DoubleSide; if(o.material.name==="Prata")o.material.roughness=.136
+ if(o.material.name==='Ouro')lacquer.push([o,o.material])
+ if(o.material.name==='Prata')silverFinish=o.material
  if(o.name.startsWith('touch_'))anchors[o.name.slice(6)]={o,m:o.material}
 }})
 scene.add(group,new T.HemisphereLight(0xfff9eb,0x666a77,.38))
@@ -89,4 +92,12 @@ export function highlight(ids,keep=false){
  }
  pin.style.zIndex=1;el.append(line,pin);marks.push({o,pin,line,id})}}
  draw()
+}
+
+for(const id of ['two','silver']){
+ document.getElementById(id).onclick=()=>{
+  for(const [part,original] of lacquer)part.material=id==='two'?original:silverFinish
+  for(const b of document.querySelectorAll('#finish button'))b.setAttribute('aria-pressed',String(b.id===id))
+  draw()
+ }
 }
