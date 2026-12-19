@@ -6,7 +6,7 @@ const middle=['G2 G2 F2 F2','E2 E2 D4']
 const refrain=['G F','E2 E2 G B','F2 F2 G B','c2 B2 G F','E4']
 const bridge=['B c/d/','e2 d2 c B','cB G2 B c/d/','e2 d2 c B','d4']
 export const songs=[
- ['1 · Altamente os céus proclamam · Ré maior','D',[...opening,...opening,
+ ['1 · Altamente os céus proclamam · Louvores ao Rei','D',[...opening,...opening,
  'E2 F2 EC A,2','G2 F2 EC A,2','A2 G2 F3 F','^G3 G A4',
  'd3 c B2 A2','B3 A AG F2','E2 FG AB GE','D2 FE D4']],
  ['126 · Fonte de toda bênção','Eb',[...refrain,...refrain,...bridge,...refrain],3],
@@ -32,20 +32,41 @@ export const songs=[
  return {title,key,bars,events,beats}
 })
 
+// Louvores ao Rei, nº 1. Add chord labels only after parsing the solo voice.
+songs[0].bpm=105
+// The bass changes halfway through the sustained G in bar 11.
+songs[0].passingChord={bar:10,beat:2,label:'A7'}
+const harmony=[
+ ['D','A7/D','D','A'],['A7/C#','D','A7',null,'D'],
+ ['G','D/F#','A7/C#','D'],['G','E7/G#',null,'A']
+]
+const chords=[...harmony,...harmony,
+ ['A','D/A','A'],['A7/C#','D','A'],['F#m','Em/G','Bm'],['E7',null,'A'],
+ ['D/F#',null,'G','D'],['G','D/F#','A/E',null,'D'],
+ ['A','A/G',null,'D/F#',null,'G'],['D/A','A7',null,'D']
+]
+songs[0].bars=songs[0].bars.map((bar,m)=>{
+ let i=0
+ return bar.replace(/\^?[A-Ga-g]/g,note=>{
+  const chord=chords[m][i++]
+  return chord?'"'+chord+'"'+note:note
+ })
+})
+
 // Asterisk sustains the preceding syllable. Tilde joins words on one note.
 songs[0].verses=[
  ['Al- ta- men- te~os','céus pro- cla- * mam','Seu di- vi- no','Cri- a- * dor',
   'A- nun- ci- a~o','fir- ma- men- * to','Tu- as o- bras,','ó Se- * nhor!',
   'In- ces- san- * tes,','noi- te~e di- * a','Dão si- nais do','Teu po- der,',
-  'Sem pa- la- vras','pro- cla- man- * do','Deus ex- * cel- * so *','no sa- * ber.'],
- ['Ma- jes- to- so~o','sol ca- mi- * nha','Pe- los céus com','res- plen- * dor,',
+  'Sem pa- la- vras','pro- cla- man- * do:','“Deus é ex- cel- * so *','no sa- * ber”.'],
+ ['Ma- jes- to- so,~o','Sol ca- mi- * nha','Pe- los céus com','res- plen- * dor,',
   'E- xul- tan- do~em','seu per- cur- * so','En- che~o mun- do','de ca- * lor!',
-  'Tu- a lei * quão','pre- ci- o- * sa!','Bri- lha mais que~a','cla- ra luz.',
-  'Es- cla- re- ce~as','nos- sas men- * tes','Gui- a~as * al- * mas *','a Je- * sus.'],
- ['Eis, as fon- tes','cris- ta- li- * nas','D’á- guas vi- vas','a jor- * rar',
-  'Ne- las po- dem','vir Teus fi- * lhos','Su- a se- de','sa- ci- * ar.',
-  'Que fe- li- * zes','ha- bi- tan- * tes','Vi- ve- rão p’ra','sem- pre~a- li.',
-  'Oh, que go- zo,','que~a- le- gri- * a','Há de * ser, * Si- *','ão em * Ti!']
+  'Tu- a lei, * quão','pre- ci- o- * sa!','Bri- lha mais que~a','cla- ra luz.',
+  'Es- cla- re- ce~as','nos- sas men- * tes,','Gui- a as al- * mas *','a Je- * sus.'],
+ ['Eis as fon- tes','cris- ta- li- * nas','D’á- guas vi- vas','a jor- * rar',
+  'Ne- las po- dem','vir teus fi- * lhos','Su- a se- de','sa- ci- * ar.',
+  'Que fe- li- * zes','ha- bi- tan- * tes','Vi- ve- rão p’ra','sem- pre~a- li!',
+  'Ó, que paz que','a- le- gri- * a','Há de * ser, * Si- *','ão, em * Ti!']
 ].map(verse=>verse.flatMap(bar=>bar.split(' ')))
 
 songs[1].verses=[

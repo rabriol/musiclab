@@ -124,7 +124,7 @@ function sound(midi,t,seconds){
 show()
 import('./model.js').then(m=>{highlight=m.highlight;focusKey=m.focusKey;show()}).catch(e=>{console.error(e);$('model').innerHTML='<p style="padding:90px 25px">Ative o WebGL no navegador para ver o sax 3D. O guia de dedos continua disponível.</p>'})
 
-import {songs,arrangement} from './songs.js?v=131'
+import {songs,arrangement} from './songs.js?v=132'
 let song=arrangement(songs[0]),index=0,playing=false,ended=false,page='',frame,remaining=0,savedFlats
 songs.forEach(({title},i)=>$('song').add(new Option(title,i)))
 const unit=()=>30/Number($('tempo').value)
@@ -154,6 +154,28 @@ function drawScore(){
   const start=events.findIndex(e=>e.m===first)
   const groups=[...$('staff').querySelectorAll('.abcjs-note')]
   const boxes=groups.map(g=>g.querySelector('.abcjs-notehead')?.getBBox()||g.getBBox())
+  const change=song.passingChord
+  if(change){
+   const i=groups.findIndex((_,i)=>{
+    const e=events[start+i]
+    return e.m%song.barsPerVerse===change.bar &&
+     events.slice(start,start+i).filter(x=>x.m===e.m).reduce((t,x)=>t+x.duration,0)===(change.beat-1)*2
+   })
+   const base=groups[i]?.querySelector('.abcjs-chord')
+   if(base&&boxes[i+1]){
+    const passing=base.cloneNode(false)
+    passing.textContent=change.label
+    base.after(passing)
+    const a=base.getBBox(),b=passing.getBBox()
+    const left=groups[i-1].querySelector('.abcjs-chord').getBBox()
+    const right=groups[i+1].querySelector('.abcjs-chord').getBBox()
+    const x=left.x+left.width+4
+    const scale=Math.min(1,(right.x-x-8)/(a.width+b.width))
+    const offset=Math.min(a.x,right.x-8-(a.width+b.width)*scale)
+    base.setAttribute('transform','translate('+(offset-a.x*scale)+' 0) scale('+scale+' 1)')
+    passing.setAttribute('transform','translate('+(offset+4+(a.width-b.x)*scale)+' 0) scale('+scale+' 1)')
+   }
+  }
   groups.forEach((g,i)=>{
    const j=start+i, pitch=events[j].midi,b=boxes[i],x=b.x+b.width/2
    const hit=document.createElementNS(g.namespaceURI,'rect')
@@ -278,7 +300,10 @@ function loadScore(resume){
  seek(0,resume)
 }
 $('verse').onchange=()=>loadScore(playing||pending)
-$('song').onchange=()=>{ $('verse').value='all';loadScore(false) }
+$('song').onchange=()=>{ $('verse').value='all'
+ $('tempo').value=songs[$('song').value].bpm??90
+ updateTempo()
+ loadScore(false) }
 function updateTempo(){
  const tempo=$('tempo'),value=Number(tempo.value)
  $('bpm').textContent=value+' BPM'
@@ -296,6 +321,7 @@ $('tempo').oninput=()=>{
 }
 $('tempo-down').onclick=()=>changeTempo(-1)
 $('tempo-up').onclick=()=>changeTempo(1)
+$('tempo').value=song.bpm??90
 updateTempo()
 $('scores').onclick=()=>{
  if(scoring)return
