@@ -21,8 +21,10 @@ function spelling(useFlats){
 $('flat').onclick=()=>spelling(true)
 $('sharp').onclick=()=>spelling(false)
 function show(){
- let f=fing(n),hint=tips[n]||['Use só o dedo médio da mão esquerda nas chaves principais.','Deixe livres todas as chaves principais. Mantenha os dedos perto das pérolas.','Feche as seis chaves principais com as pontas dos dedos, sem fazer força.','Pressione também a chave de Mi♭ com o mínimo direito.','Deixe o anelar direito livre e mantenha os outros dedos relaxados.','Na mão direita, pressione apenas a chave do indicador.','Na mão direita, use apenas o dedo médio. Deixe o indicador solto.','Pressione as três chaves principais da mão esquerda. Deixe a mão direita relaxada.','Acione a chave de Sol♯ com o mínimo esquerdo.','Pressione o indicador e o médio da mão esquerda. Mantenha o anelar livre.','Cubra a chave de Si e a pequena chave bis com o mesmo indicador esquerdo.','Use apenas o indicador esquerdo nas chaves principais.'][n%12]
- $('label').textContent=scoring?'NOTA ATUAL':quiz?'QUAL É A NOTA?':'NOTA SELECIONADA'
+ const lowA=scoring&&n===57
+ let f=fing(lowA?69:n),hint=tips[n]||['Use só o dedo médio da mão esquerda nas chaves principais.','Deixe livres todas as chaves principais. Mantenha os dedos perto das pérolas.','Feche as seis chaves principais com as pontas dos dedos, sem fazer força.','Pressione também a chave de Mi♭ com o mínimo direito.','Deixe o anelar direito livre e mantenha os outros dedos relaxados.','Na mão direita, pressione apenas a chave do indicador.','Na mão direita, use apenas o dedo médio. Deixe o indicador solto.','Pressione as três chaves principais da mão esquerda. Deixe a mão direita relaxada.','Acione a chave de Sol♯ com o mínimo esquerdo.','Pressione o indicador e o médio da mão esquerda. Mantenha o anelar livre.','Cubra a chave de Si e a pequena chave bis com o mesmo indicador esquerdo.','Use apenas o indicador esquerdo nas chaves principais.'][n%12]
+ if(lowA)hint='O Lá3 fica abaixo do alcance do sax alto. A digitação mostra o Lá4 como alternativa.'
+ $('label').textContent=lowA?'DIGITAÇÃO ALTERNATIVA · LÁ4':scoring?'NOTA ATUAL':quiz?'QUAL É A NOTA?':'NOTA SELECIONADA'
  $('note').innerHTML=quiz&&!done?'?':name(n)+'<span>'+oct(n)+'</span>'
  $('hands').innerHTML=['esquerda','direita'].map((h,j)=>'<div class="hand"><strong>Mão<br>'+h+'</strong>'+['Indicador','Médio','Anelar','Mínimo'].map((d,i)=>{
  let k=i+1+j*4,on=k===4?/[GCBb]/.test(f.replace('bis','')):k===8?/[ce]/.test(f):f.includes(k)||k===5&&f.includes('s')&&!f.includes('bis')
@@ -122,7 +124,7 @@ function sound(midi,t,seconds){
 show()
 import('./model.js').then(m=>{highlight=m.highlight;focusKey=m.focusKey;show()}).catch(e=>{console.error(e);$('model').innerHTML='<p style="padding:90px 25px">Ative o WebGL no navegador para ver o sax 3D. O guia de dedos continua disponível.</p>'})
 
-import {songs,arrangement} from './songs.js?v=130'
+import {songs,arrangement} from './songs.js?v=131'
 let song=arrangement(songs[0]),index=0,playing=false,ended=false,page='',frame,remaining=0,savedFlats
 songs.forEach(({title},i)=>$('song').add(new Option(title,i)))
 const unit=()=>30/Number($('tempo').value)
@@ -175,14 +177,14 @@ function drawScore(){
  }
  const stanza=verse?(song.firstVerse+Math.floor(m/song.barsPerVerse))+'ª estrofe · ':''
  $('progress').textContent=stanza+position(m)+(measure(m)?' de '+measure(bars.length-1):'')
- $('now').textContent=name(n)+oct(n)+(ended?' · Fim':'')
+ $('now').textContent=name(n)+oct(n)+(n===57?' · Toque Lá4':'')+(ended?' · Fim':'')
  $('prev').disabled=index===0
  $('forward').disabled=index===events.length-1
 }
 function display(){
  flats=song.key!=='D'
  n=song.events[index].midi
- range=ranges.findIndex(([low,high])=>n>=low&&n<=high)
+ range=Math.max(0,ranges.findIndex(([low,high])=>n>=low&&n<=high))
  show()
  drawScore()
 }
@@ -309,6 +311,7 @@ $('scores').onclick=()=>{
 function leaveScore(){
  if(!scoring)return
  pause();scoring=false;flats=savedFlats
+ if(n===57)n=69
  document.body.classList.remove('reading')
  $('scores').className=''
  $('player').hidden=true

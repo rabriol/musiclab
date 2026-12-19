@@ -1,5 +1,5 @@
 // One bar per string, eighth-note units. Lowercase starts at C5.
-const opening=['d3 e f2 e2','g2 f2 ec d2','b2 a2 g2 f2','e2 fd a4']
+const opening=['D3 E F2 E2','G2 F2 EC D2','B2 A2 G2 F2','E2 FD A4']
 const star=['C2 C2 G2 G2','A2 A2 G4','F2 F2 E2 E2','D2 D2 C4']
 const middle=['G2 G2 F2 F2','E2 E2 D4']
 // Nettleton. Each printed line splits a 3/4 bar into a pickup and a half note.
@@ -7,8 +7,8 @@ const refrain=['G F','E2 E2 G B','F2 F2 G B','c2 B2 G F','E4']
 const bridge=['B c/d/','e2 d2 c B','cB G2 B c/d/','e2 d2 c B','d4']
 export const songs=[
  ['1 · Altamente os céus proclamam · Ré maior','D',[...opening,...opening,
- 'e2 f2 ec A2','g2 f2 ec A2','a2 g2 f3 f','^g3 g a4',
- "d'3 c' b2 a2",'b3 a ag f2','e2 fg ab ge','d2 fe d4']],
+ 'E2 F2 EC A,2','G2 F2 EC A,2','A2 G2 F3 F','^G3 G A4',
+ 'd3 c B2 A2','B3 A AG F2','E2 FG AB GE','D2 FE D4']],
  ['126 · Fonte de toda bênção','Eb',[...refrain,...refrain,...bridge,...refrain],3],
  ['Ode à alegria','C',['E2 E2 F2 G2','G2 F2 E2 D2','C2 C2 D2 E2','E3 D D4',
  'E2 E2 F2 G2','G2 F2 E2 D2','C2 C2 D2 E2','D3 C C4']],
@@ -18,11 +18,11 @@ export const songs=[
  const events=bars.flatMap((bar,m)=>{
   const signature={D:{F:1,C:1},Eb:{B:-1,E:-1,A:-1},C:{}}[key]
   const accidentals=new Map()
-  const notes=Array.from(bar.matchAll(/([=^_]?)([A-Ga-g])('*)([234/]?)/g),([,sign,p,octaves,d])=>{
+  const notes=Array.from(bar.matchAll(/([=^_]?)([A-Ga-g])([,']*)([234/]?)/g),([,sign,p,octaves,d])=>{
    const letter=p.toUpperCase(),pitch=p+octaves
    if(sign)accidentals.set(pitch,{'=':0,'^':1,'_':-1}[sign])
    const offset=accidentals.get(pitch)??signature[letter]??0
-   const midi={C:60,D:62,E:64,F:65,G:67,A:69,B:71}[letter]+12*(octaves.length+Number(p!==letter))+offset
+   const midi={C:60,D:62,E:64,F:65,G:67,A:69,B:71}[letter]+12*((octaves.startsWith(',')?-octaves.length:octaves.length)+Number(p!==letter))+offset
    return {midi,m,duration:d==='/'?.5:Number(d||1)}
   })
   const expected=beats===3?[2,6,6,6,4][m%5]:beats*2
