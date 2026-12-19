@@ -122,7 +122,7 @@ function sound(midi,t,seconds){
 show()
 import('./model.js').then(m=>{highlight=m.highlight;focusKey=m.focusKey;show()}).catch(e=>{console.error(e);$('model').innerHTML='<p style="padding:90px 25px">Ative o WebGL no navegador para ver o sax 3D. O guia de dedos continua disponível.</p>'})
 
-import {songs,arrangement} from './songs.js?v=128'
+import {songs,arrangement} from './songs.js?v=130'
 let song=arrangement(songs[0]),index=0,playing=false,ended=false,page='',frame,remaining=0,savedFlats
 songs.forEach(({title},i)=>$('song').add(new Option(title,i)))
 const unit=()=>30/Number($('tempo').value)
@@ -180,6 +180,7 @@ function drawScore(){
  $('forward').disabled=index===events.length-1
 }
 function display(){
+ flats=song.key!=='D'
  n=song.events[index].midi
  range=ranges.findIndex(([low,high])=>n>=low&&n<=high)
  show()
@@ -296,7 +297,7 @@ $('tempo-up').onclick=()=>changeTempo(1)
 updateTempo()
 $('scores').onclick=()=>{
  if(scoring)return
- savedFlats=flats;flats=true;quiz=done=false;scoring=true
+ savedFlats=flats;quiz=done=false;scoring=true
  document.body.classList.add('reading')
  $('player').hidden=false
  $('explore').className=$('train').className=''
@@ -315,8 +316,8 @@ function leaveScore(){
 new ResizeObserver(()=>{if(scoring)drawScore()}).observe($('staff'))
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&(playing||pending))pause()})
 
-if(location.hash==='#126'){
- $('song').value=String(songs.findIndex(s=>s.title.startsWith('126 ·')))
+if(['#1','#126'].includes(location.hash)){
+ $('song').value=String(songs.findIndex(s=>s.title.startsWith(location.hash.slice(1)+' ·')))
  $('song').onchange()
  $('scores').click()
 }
