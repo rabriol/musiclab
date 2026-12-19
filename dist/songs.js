@@ -38,3 +38,18 @@ songs[0].verses=[
   'Que fe- li- * zes','ha- bi- tan- * tes','Vi- ve- rão p’ra','sem- pre~a- li.',
   'Oh, que go- zo,','que~a- le- gri- * a','Há de * ser, * Si- *','ão em * Ti!']
 ].map(verse=>verse.flatMap(bar=>bar.split(' ')))
+
+// Each verse follows the same melody. Keep a single timeline across verses.
+export function arrangement(score,selection='all'){
+ if(!score.verses)return score
+ const {bars,events,verses}=score
+ const parts=selection==='all'?verses:[verses[Number(selection)]]
+ return {
+  ...score,
+  bars:parts.flatMap(()=>bars),
+  events:parts.flatMap((_,v)=>events.map(e=>({...e,m:e.m+v*bars.length}))),
+  lyrics:parts.flat(),
+  barsPerVerse:bars.length,
+  firstVerse:selection==='all'?1:Number(selection)+1
+ }
+}

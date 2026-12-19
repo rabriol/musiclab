@@ -83,14 +83,14 @@ function sound(midi,t,seconds){
 show()
 import('./model.js').then(m=>{highlight=m.highlight;focusKey=m.focusKey;show()}).catch(e=>{console.error(e);$('model').innerHTML='<p style="padding:90px 25px">Ative o WebGL no navegador para ver o sax 3D. O guia de dedos continua disponível.</p>'})
 
-import {songs} from './songs.js'
-let song=songs[0],index=0,playing=false,ended=false,page='',frame,remaining=0,savedFlats
+import {songs,arrangement} from './songs.js'
+let song=arrangement(songs[0]),index=0,playing=false,ended=false,page='',frame,remaining=0,savedFlats
 songs.forEach(({title},i)=>$('song').add(new Option(title,i)))
 const unit=()=>30/Number($('tempo').value)
 function drawScore(){
  const {bars,key,events}=song
  const m=events[index].m
- const verse=song.verses?.[$('verse').value]
+ const verse=song.lyrics
  $('verse').hidden=!verse
  const count=$('staff').clientWidth<(verse?740:580)?2:4
  const first=Math.floor(m/count)*count
@@ -127,7 +127,8 @@ function drawScore(){
   $('staff').querySelector('.sung')?.classList.remove('sung')
   $('staff').querySelector('[data-event="'+syllable+'"]')?.classList.add('sung')
  }
- $('progress').textContent='Compasso '+(m+1)+' de '+bars.length
+ const stanza=verse?(song.firstVerse+Math.floor(m/song.barsPerVerse))+'ª estrofe · ':''
+ $('progress').textContent=stanza+'Compasso '+(m+1)+' de '+bars.length
  $('now').textContent=name(n)+oct(n)+(ended?' · Fim':'')
  $('prev').disabled=index===0
  $('forward').disabled=index===events.length-1
@@ -206,8 +207,14 @@ $('play').onclick=()=>playing?pause():start()
 $('restart').onclick=()=>seek(0)
 $('prev').onclick=()=>seek(index-1)
 $('forward').onclick=()=>seek(index+1)
-$('verse').onchange=()=>{page='';drawScore()}
-$('song').onchange=()=>{pause();song=songs[$('song').value];page='';seek(0,false)}
+function loadScore(resume){
+ pause()
+ song=arrangement(songs[$('song').value],$('verse').value)
+ page=''
+ seek(0,resume)
+}
+$('verse').onchange=()=>loadScore(playing)
+$('song').onchange=()=>{ $('verse').value='all';loadScore(false) }
 $('tempo').oninput=()=>{
  $('bpm').textContent=$('tempo').value+' BPM'
  if(playing){pause();start()}
