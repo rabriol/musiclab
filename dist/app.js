@@ -54,19 +54,37 @@ function show(){
 function random(){let [a,b]=ranges[range],old=n;do n=a+Math.floor(Math.random()*(b-a+1));while(n===old);done=false;show()}
 function mode(q){leaveScore();quiz=q;done=false;$('explore').className=q?'':'active';$('train').className=q?'active':'';q?random():show()}
 $('explore').onclick=()=>mode(false);$('train').onclick=()=>mode(true)
-let audio,voice,scoring=false
-$('listen').onclick=()=>{pause();sound(1.4)}
-function sound(seconds){
- audio??=new AudioContext();audio.resume();voice?.disconnect()
- let t=audio.currentTime,o=audio.createOscillator(),g=voice=audio.createGain()
- o.frequency.value=440*2**((n-9-69)/12);o.setPeriodicWave(audio.createPeriodicWave(new Float32Array(10),new Float32Array([0,1,.63,.42,.26,.13,.15,.08,.04,.03])))
- g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.24,t+Math.min(.045,seconds*.26));g.gain.linearRampToValueAtTime(.18,t+seconds*.76);g.gain.exponentialRampToValueAtTime(.0001,t+seconds);o.connect(g).connect(audio.destination);o.start();o.stop(t+seconds+.02)
+let audio,wave,scoring=false
+const voices=new Set()
+function prepareAudio(){
+ audio??=new AudioContext({latencyHint:'interactive'})
+ audio.resume()
+ wave??=audio.createPeriodicWave(new Float32Array(10),new Float32Array([0,1,.63,.42,.26,.13,.15,.08,.04,.03]))
+}
+function silence(){
+ for(const o of voices){o.disconnect();o.stop()}
+ voices.clear()
+}
+$('listen').onclick=()=>{pause();prepareAudio();sound(n,audio.currentTime,1.4)}
+function sound(midi,t,seconds){
+ const o=audio.createOscillator(),g=audio.createGain()
+ o.frequency.value=440*2**((midi-9-69)/12)
+ o.setPeriodicWave(wave)
+ g.gain.setValueAtTime(0,t)
+ g.gain.linearRampToValueAtTime(.24,t+Math.min(.012,seconds*.25))
+ g.gain.linearRampToValueAtTime(.18,t+seconds*.78)
+ g.gain.exponentialRampToValueAtTime(.0001,t+seconds)
+ o.connect(g).connect(audio.destination)
+ voices.add(o)
+ o.onended=()=>{voices.delete(o);g.disconnect()}
+ o.start(t)
+ o.stop(t+seconds)
 }
 show()
 import('./model.js').then(m=>{highlight=m.highlight;focusKey=m.focusKey;show()}).catch(e=>{console.error(e);$('model').innerHTML='<p style="padding:90px 25px">Ative o WebGL no navegador para ver o sax 3D. O guia de dedos continua disponível.</p>'})
 
 import {songs} from './songs.js'
-let song=songs[0],index=0,playing=false,ended=false,page='',timer,deadline,remaining=0,savedFlats
+let song=songs[0],index=0,playing=false,ended=false,page='',frame,remaining=0,savedFlats
 songs.forEach(({title},i)=>$('song').add(new Option(title,i)))
 const unit=()=>30/Number($('tempo').value)
 function drawScore(){
@@ -123,33 +141,61 @@ function display(){
 function controls(){
  $('play').textContent=playing?'Ⅱ Pausar':ended?'▶ Repetir':'▶ Tocar'
 }
+// The rendering clock can lead the speakers, especially on wireless outputs.
+function audibleTime(){
+ const stamp=audio.getOutputTimestamp?.()
+ const now=audio.currentTime
+ if(stamp?.performanceTime>0 && stamp.contextTime>0){
+  const age=(performance.now()-stamp.performanceTime)/1000
+  if(Math.abs(age)<.25)return Math.min(now,stamp.contextTime+age)
+ }
+ return now-(audio.outputLatency||0)-(audio.baseLatency||0)
+}
+let lastUnit,firstTime
+const ends=[]
 function pause(){
- if(playing)remaining=Math.max(0,(deadline-audio.currentTime)/lastUnit)
+ if(playing){
+  const before=index
+  const time=Math.max(firstTime,audibleTime())
+  while(index+1<ends.length && ends[index]<=time)index++
+  remaining=Math.max(0,(ends[index]-time)/lastUnit)
+  if(index!==before)display()
+ }
  playing=false
- clearTimeout(timer)
- voice?.disconnect()
+ cancelAnimationFrame(frame)
+ silence()
  controls()
 }
-let lastUnit
 function tick(){
- const left=deadline-audio.currentTime
- if(left>.005){timer=setTimeout(tick,left*1000);return}
- if(index+1===song.events.length){pause();ended=true;controls();drawScore();return}
- index++
- remaining=0
- start(deadline)
+ const time=audibleTime()
+ const previous=index
+ while(index+1<ends.length && ends[index]<=time)index++
+ if(previous!==index)display()
+ if(time>=ends[index]){
+  pause();ended=true;remaining=0;controls();drawScore();return
+ }
+ frame=requestAnimationFrame(tick)
 }
-function start(at){
- audio??=new AudioContext()
- audio.resume()
+function start(){
+ prepareAudio()
+ silence()
  if(ended){index=0;remaining=0;ended=false}
  playing=true
  lastUnit=unit()
- deadline=(at??audio.currentTime)+(remaining||song.events[index].duration)*lastUnit
- sound(Math.max(.04,deadline-audio.currentTime))
+ ends.length=song.events.length
+ firstTime=audio.currentTime+.04
+ let at=firstTime
+ for(let j=index;j<song.events.length;j++){
+  const event=song.events[j]
+  const length=(j===index&&remaining?remaining:event.duration)*lastUnit
+  sound(event.midi,at,length)
+  at+=length
+  ends[j]=at
+ }
+ remaining=0
  display()
  controls()
- timer=setTimeout(tick,Math.max(0,(deadline-audio.currentTime)*1000))
+ frame=requestAnimationFrame(tick)
 }
 function seek(j,play=playing){
  pause();index=j;remaining=0;ended=false
@@ -161,7 +207,7 @@ $('restart').onclick=()=>seek(0)
 $('prev').onclick=()=>seek(index-1)
 $('forward').onclick=()=>seek(index+1)
 $('verse').onchange=()=>{page='';drawScore()}
-$('song').onchange=()=>{song=songs[$('song').value];page='';seek(0,false)}
+$('song').onchange=()=>{pause();song=songs[$('song').value];page='';seek(0,false)}
 $('tempo').oninput=()=>{
  $('bpm').textContent=$('tempo').value+' BPM'
  if(playing){pause();start()}
