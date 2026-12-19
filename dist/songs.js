@@ -2,25 +2,30 @@
 const opening=['F3 G A2 G2','B2 A2 GE F2','d2 c2 B2 A2','G2 AF c4']
 const star=['C2 C2 G2 G2','A2 A2 G4','F2 F2 E2 E2','D2 D2 C4']
 const middle=['G2 G2 F2 F2','E2 E2 D4']
+// Nettleton. Each printed line splits a 3/4 bar into a pickup and a half note.
+const refrain=['G F','E2 E2 G B','F2 F2 G B','c2 B2 G F','E4']
+const bridge=['B c/d/','e2 d2 c B','cB G2 B c/d/','e2 d2 c B','d4']
 export const songs=[
  ['1 · Altamente os céus proclamam','F',[...opening,...opening,
  'G2 A2 GE C2','B2 A2 GE C2','c2 B2 A3 A','=B3 B c4',
  'f3 e d2 c2','d3 c cB A2','G2 AB cd BG','F2 AG F4']],
+ ['126 · Fonte de toda bênção','Eb',[...refrain,...refrain,...bridge,...refrain],3],
  ['Ode à alegria','C',['E2 E2 F2 G2','G2 F2 E2 D2','C2 C2 D2 E2','E3 D D4',
  'E2 E2 F2 G2','G2 F2 E2 D2','C2 C2 D2 E2','D3 C C4']],
  ['Brilha, brilha, estrelinha','C',[...star,...middle,...middle,...star]]
-].map(([title,key,bars])=>{
+].map(([title,key,bars,beats=4])=>{
  const events=bars.flatMap((bar,m)=>{
   let natural=false
-  const notes=Array.from(bar.matchAll(/(=?)([CDEFGABcdef])([234]?)/g),([,sign,p,d])=>{
+  const notes=Array.from(bar.matchAll(/(=?)([CDEFGABcdef])([234/]?)/g),([,sign,p,d])=>{
    if(sign)natural=true
-   const midi=[60,62,64,65,67,69,71,72,74,76,77]['CDEFGABcdef'.indexOf(p)]-(key==='F'&&p==='B'&&!natural?1:0)
-   return {midi,m,duration:Number(d||1)}
+   const midi=[60,62,64,65,67,69,71,72,74,76,77]['CDEFGABcdef'.indexOf(p)]-(!natural&&({F:'B',Eb:'BEA',C:''})[key].includes(p.toUpperCase())?1:0)
+   return {midi,m,duration:d==='/'?.5:Number(d||1)}
   })
-  if(notes.reduce((a,b)=>a+b.duration,0)!==8)throw Error(title+' '+m)
+  const expected=beats===3?[2,6,6,6,4][m%5]:beats*2
+  if(notes.reduce((a,b)=>a+b.duration,0)!==expected)throw Error(title+' '+m)
   return notes
  })
- return {title,key,bars,events}
+ return {title,key,bars,events,beats}
 })
 
 // Asterisk sustains the preceding syllable. Tilde joins words on one note.
@@ -38,6 +43,26 @@ songs[0].verses=[
   'Que fe- li- * zes','ha- bi- tan- * tes','Vi- ve- rão p’ra','sem- pre~a- li.',
   'Oh, que go- zo,','que~a- le- gri- * a','Há de * ser, * Si- *','ão em * Ti!']
 ].map(verse=>verse.flatMap(bar=>bar.split(' ')))
+
+songs[1].verses=[
+ ['Ma- nan- cial de to- da ben- ção, Vem o can- to me~ins- pi- rar;',
+  'Dons de Deus, que nun- ca ces- sam, Que- ro~em al- to som lou- var;',
+  'Oh, en- * si- na~o no- vo can- * to Dos re- * mi- dos lá da luz',
+  'Ao Teu ser- vo~e~ao po- vo san- to, P’ra lou- var- mos- Te,~ó Je- sus!'],
+ ['Cá meu E- BE- NE- ZER er- go, Pois Je- sus me so- cor- reu;',
+  'E por Su- a gra- ça,~es- pe- ro Trans- por- tar- me pa- ra~o céu.',
+  'Eu, per- * di- do, pro- cu- rou- * me, Lon- ge * do meu Deus, sem luz;',
+  'Ma- cu- la- do~e vil, la- vou- me, Com Seu san- gue,~o bom Je- sus!'],
+ ['De- ve- dor à Tu- a gra- ça, Ca- da di- a~e ho- ra sou;',
+  'Teu des- ve- lo sem- pre fa- ça Com que~eu a- me~a Ti, Se- nhor.',
+  'Eis mi- nha al- ma va- ci- lan- * te, To- ma- a, pren- de~a com a- mor,',
+  'Se- la~o co- ra- ção vo- lan- te Pa- ra~o céu, meu Sal- va- dor!']
+].map(lines=>lines.flatMap((line,i)=>{
+ const words=line.split(' ')
+ const count=songs[1].events.filter(e=>Math.floor(e.m/5)===i).length
+ if(words.length!==count)throw Error(line+' '+words.length+' / '+count)
+ return words
+}))
 
 // Each verse follows the same melody. Keep a single timeline across verses.
 export function arrangement(score,selection='all'){
