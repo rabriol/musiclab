@@ -12,7 +12,8 @@ export const songs=[
  ['126 · Fonte de toda bênção','Eb',[...refrain,...refrain,...bridge,...refrain],3],
  ['Ode à alegria','C',['E2 E2 F2 G2','G2 F2 E2 D2','C2 C2 D2 E2','E3 D D4',
  'E2 E2 F2 G2','G2 F2 E2 D2','C2 C2 D2 E2','D3 C C4']],
- ['Brilha, brilha, estrelinha','C',[...star,...middle,...middle,...star]]
+ ['Brilha, brilha, estrelinha','C',[...star,...middle,...middle,...star]],
+ ['Escala de Dó maior','C',['C2 D2 E2 F2','G2 A2 B2 c2','B2 A2 G2 F2','E2 D2 C4']]
 ].map(([title,key,bars,beats=4])=>{
  const events=bars.flatMap((bar,m)=>{
   let natural=false
