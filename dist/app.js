@@ -72,13 +72,19 @@ const unit=()=>30/Number($('tempo').value)
 function drawScore(){
  const {bars,key,events}=song
  const m=events[index].m
- const count=$('staff').clientWidth<580?2:4
+ const verse=song.verses?.[$('verse').value]
+ $('verse').hidden=!verse
+ const count=$('staff').clientWidth<(verse?740:580)?2:4
  const first=Math.floor(m/count)*count
  const number=first+':'+count
  if(page!==number){
   page=number
-  const abc='X:1\nM:4/4\nL:1/8\nK:'+key+'\n'+bars.slice(first,first+count).join(' | ')+(first+count===bars.length?' |]':' |')
-  ABCJS.renderAbc('staff',abc,{responsive:'resize',staffwidth:count*217,add_classes:true,paddingtop:6,paddingbottom:9,paddingleft:6,paddingright:6,foregroundColor:'#eef3f5'})
+  let abc='X:1\nM:4/4\nL:1/8\nK:'+key+'\n'+bars.slice(first,first+count).join(' | ')+(first+count===bars.length?' |]':' |')
+  if(verse){
+   const words=verse.filter((_,j)=>events[j].m>=first&&events[j].m<first+count)
+   abc+='\nw: '+words.join(' ').replaceAll('- ','-')
+  }
+  ABCJS.renderAbc('staff',abc,{responsive:'resize',formatting:{vocalfont:'Arial 15'},staffwidth:count*217,add_classes:true,paddingtop:6,paddingbottom:9,paddingleft:6,paddingright:6,foregroundColor:'#eef3f5'})
   const start=events.findIndex(e=>e.m===first)
   const groups=[...$('staff').querySelectorAll('.abcjs-note')]
   const boxes=groups.map(g=>g.querySelector('.abcjs-notehead')?.getBBox()||g.getBBox())
@@ -97,6 +103,12 @@ function drawScore(){
  }
  $('staff').querySelector('.current')?.classList.remove('current')
  $('staff').querySelector('[data-event="'+index+'"]')?.classList.add('current')
+ if(verse){
+  let syllable=index
+  while(verse[syllable]==='*')syllable--
+  $('staff').querySelector('.sung')?.classList.remove('sung')
+  $('staff').querySelector('[data-event="'+syllable+'"]')?.classList.add('sung')
+ }
  $('progress').textContent='Compasso '+(m+1)+' de '+bars.length
  $('now').textContent=name(n)+oct(n)+(ended?' · Fim':'')
  $('prev').disabled=index===0
@@ -148,6 +160,7 @@ $('play').onclick=()=>playing?pause():start()
 $('restart').onclick=()=>seek(0)
 $('prev').onclick=()=>seek(index-1)
 $('forward').onclick=()=>seek(index+1)
+$('verse').onchange=()=>{page='';drawScore()}
 $('song').onchange=()=>{song=songs[$('song').value];page='';seek(0,false)}
 $('tempo').oninput=()=>{
  $('bpm').textContent=$('tempo').value+' BPM'

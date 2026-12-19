@@ -22,3 +22,19 @@ export const songs=[
  })
  return {title,key,bars,events}
 })
+
+// Asterisk sustains the preceding syllable. Tilde joins words on one note.
+songs[0].verses=[
+ ['Al- ta- men- te~os','céus pro- cla- * mam','Seu di- vi- no','Cri- a- * dor',
+  'A- nun- ci- a~o','fir- ma- men- * to','Tu- as o- bras,','ó Se- * nhor!',
+  'In- ces- san- * tes,','noi- te~e di- * a','Dão si- nais do','Teu po- der,',
+  'Sem pa- la- vras','pro- cla- man- * do','Deus ex- * cel- * so *','no sa- * ber.'],
+ ['Ma- jes- to- so~o','sol ca- mi- * nha','Pe- los céus com','res- plen- * dor,',
+  'E- xul- tan- do~em','seu per- cur- * so','En- che~o mun- do','de ca- * lor!',
+  'Tu- a lei * quão','pre- ci- o- * sa!','Bri- lha mais que~a','cla- ra luz.',
+  'Es- cla- re- ce~as','nos- sas men- * tes','Gui- a~as * al- * mas *','a Je- * sus.'],
+ ['Eis, as fon- tes','cris- ta- li- * nas','D’á- guas vi- vas','a jor- * rar',
+  'Ne- las po- dem','vir Teus fi- * lhos','Su- a se- de','sa- ci- * ar.',
+  'Que fe- li- * zes','ha- bi- tan- * tes','Vi- ve- rão p’ra','sem- pre~a- li.',
+  'Oh, que go- zo,','que~a- le- gri- * a','Há de * ser, * Si- *','ão em * Ti!']
+].map(verse=>verse.flatMap(bar=>bar.split(' ')))
