@@ -54,18 +54,57 @@ function show(){
 function random(){let [a,b]=ranges[range],old=n;do n=a+Math.floor(Math.random()*(b-a+1));while(n===old);done=false;show()}
 function mode(q){leaveScore();quiz=q;done=false;$('explore').className=q?'':'active';$('train').className=q?'active':'';q?random():show()}
 $('explore').onclick=()=>mode(false);$('train').onclick=()=>mode(true)
-let audio,wave,scoring=false
+let audio,wave,scoring=false,pending=false,audioRequest=0
 const voices=new Set()
-function prepareAudio(){
- audio??=new AudioContext({latencyHint:'interactive'})
- audio.resume()
+function audioStatus(message=''){
+ for(const id of ['audio-status','player-status']){
+  const el=$(id)
+  el.textContent=message
+  el.hidden=!message||(id==='player-status')!==scoring
+ }
+}
+async function prepareAudio(){
+ // iOS defaults to an ambient session; explicit playback is more appropriate
+ // for a music tutor and does not depend on the silent switch where supported.
+ try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+ const Context=window.AudioContext||window.webkitAudioContext
+ if(!Context)throw Error('Web Audio indisponível')
+ audio??=new Context({latencyHint:'interactive'})
+ if(audio.state!=='running'){
+  // Call resume and start a silent buffer directly in the tap handler,
+  // before yielding to the promise (Safari's user-activation requirement).
+  const resumed=audio.resume()
+  const buffer=audio.createBufferSource()
+  buffer.buffer=audio.createBuffer(1,1,audio.sampleRate)
+  buffer.connect(audio.destination)
+  buffer.onended=()=>buffer.disconnect()
+  buffer.start(0)
+  let timeout
+  try{
+   await Promise.race([resumed,new Promise((_,reject)=>{timeout=setTimeout(()=>reject(Error('Áudio não ativado')),4000)})])
+  }finally{clearTimeout(timeout)}
+ }
+ if(audio.state!=='running')throw Error('Áudio não ativado')
  wave??=audio.createPeriodicWave(new Float32Array(10),new Float32Array([0,1,.63,.42,.26,.13,.15,.08,.04,.03]))
 }
 function silence(){
- for(const o of voices){o.disconnect();o.stop()}
+ for(const o of voices){o.disconnect();try{o.stop()}catch(e){}}
  voices.clear()
 }
-$('listen').onclick=()=>{pause();prepareAudio();sound(n,audio.currentTime,1.4)}
+function audioError(error){
+ console.warn('SaxLab: áudio',error)
+ audioStatus('Não foi possível ativar o áudio. Verifique o volume e o modo silencioso e toque novamente.')
+}
+$('listen').onclick=async()=>{
+ pause()
+ const request=audioRequest,midi=n
+ audioStatus()
+ try{
+  await prepareAudio()
+  if(request!==audioRequest)return
+  sound(midi,audio.currentTime+.04,1.4)
+ }catch(error){if(request===audioRequest)audioError(error)}
+}
 function sound(midi,t,seconds){
  const o=audio.createOscillator(),g=audio.createGain()
  o.frequency.value=440*2**((midi-9-69)/12)
@@ -83,7 +122,7 @@ function sound(midi,t,seconds){
 show()
 import('./model.js').then(m=>{highlight=m.highlight;focusKey=m.focusKey;show()}).catch(e=>{console.error(e);$('model').innerHTML='<p style="padding:90px 25px">Ative o WebGL no navegador para ver o sax 3D. O guia de dedos continua disponível.</p>'})
 
-import {songs,arrangement} from './songs.js?v=126'
+import {songs,arrangement} from './songs.js?v=128'
 let song=arrangement(songs[0]),index=0,playing=false,ended=false,page='',frame,remaining=0,savedFlats
 songs.forEach(({title},i)=>$('song').add(new Option(title,i)))
 const unit=()=>30/Number($('tempo').value)
@@ -142,12 +181,12 @@ function drawScore(){
 }
 function display(){
  n=song.events[index].midi
- range=n>=72?1:0
+ range=ranges.findIndex(([low,high])=>n>=low&&n<=high)
  show()
  drawScore()
 }
 function controls(){
- $('play').textContent=playing?'Ⅱ Pausar':ended?'▶ Repetir':'▶ Tocar'
+ $('play').textContent=pending?'Cancelar':playing?'Ⅱ Pausar':ended?'▶ Repetir':'▶ Tocar'
 }
 // The rendering clock can lead the speakers, especially on wireless outputs.
 function audibleTime(){
@@ -162,6 +201,9 @@ function audibleTime(){
 let lastUnit,firstTime
 const ends=[]
 function pause(){
+ audioRequest++
+ pending=false
+ audioStatus()
  if(playing){
   const before=index
   const time=Math.max(firstTime,audibleTime())
@@ -184,8 +226,20 @@ function tick(){
  }
  frame=requestAnimationFrame(tick)
 }
-function start(){
- prepareAudio()
+async function start(){
+ const request=++audioRequest
+ pending=true
+ audioStatus('Ativando áudio…')
+ controls()
+ try{
+  await prepareAudio()
+ }catch(error){
+  if(request===audioRequest){pending=false;controls();audioError(error)}
+  return
+ }
+ if(request!==audioRequest)return
+ pending=false
+ audioStatus()
  silence()
  if(ended){index=0;remaining=0;ended=false}
  playing=true
@@ -205,12 +259,12 @@ function start(){
  controls()
  frame=requestAnimationFrame(tick)
 }
-function seek(j,play=playing){
+function seek(j,play=playing||pending){
  pause();index=j;remaining=0;ended=false
  if(play)start()
  else{display();controls()}
 }
-$('play').onclick=()=>playing?pause():start()
+$('play').onclick=()=>playing||pending?pause():start()
 $('restart').onclick=()=>seek(0)
 $('prev').onclick=()=>seek(index-1)
 $('forward').onclick=()=>seek(index+1)
@@ -220,12 +274,26 @@ function loadScore(resume){
  page=''
  seek(0,resume)
 }
-$('verse').onchange=()=>loadScore(playing)
+$('verse').onchange=()=>loadScore(playing||pending)
 $('song').onchange=()=>{ $('verse').value='all';loadScore(false) }
+function updateTempo(){
+ const tempo=$('tempo'),value=Number(tempo.value)
+ $('bpm').textContent=value+' BPM'
+ $('tempo-down').disabled=value<=Number(tempo.min)
+ $('tempo-up').disabled=value>=Number(tempo.max)
+}
+function changeTempo(delta){
+ const tempo=$('tempo'),previous=Number(tempo.value)
+ tempo.value=String(Math.min(Number(tempo.max),Math.max(Number(tempo.min),previous+delta)))
+ if(Number(tempo.value)!==previous)$('tempo').oninput()
+}
 $('tempo').oninput=()=>{
- $('bpm').textContent=$('tempo').value+' BPM'
+ updateTempo()
  if(playing){pause();start()}
 }
+$('tempo-down').onclick=()=>changeTempo(-1)
+$('tempo-up').onclick=()=>changeTempo(1)
+updateTempo()
 $('scores').onclick=()=>{
  if(scoring)return
  savedFlats=flats;flats=true;quiz=done=false;scoring=true
@@ -245,7 +313,7 @@ function leaveScore(){
  $('player').hidden=true
 }
 new ResizeObserver(()=>{if(scoring)drawScore()}).observe($('staff'))
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing)pause()})
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&(playing||pending))pause()})
 
 if(location.hash==='#126'){
  $('song').value=String(songs.findIndex(s=>s.title.startsWith('126 ·')))

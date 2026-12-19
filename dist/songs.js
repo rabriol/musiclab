@@ -12,7 +12,8 @@ export const songs=[
  ['126 · Fonte de toda bênção','Eb',[...refrain,...refrain,...bridge,...refrain],3],
  ['Ode à alegria','C',['E2 E2 F2 G2','G2 F2 E2 D2','C2 C2 D2 E2','E3 D D4',
  'E2 E2 F2 G2','G2 F2 E2 D2','C2 C2 D2 E2','D3 C C4']],
- ['Brilha, brilha, estrelinha','C',[...star,...middle,...middle,...star]]
+ ['Brilha, brilha, estrelinha','C',[...star,...middle,...middle,...star]],
+ ['Escala de Dó maior','C',['C2 D2 E2 F2','G2 A2 B2 c2','B2 A2 G2 F2','E2 D2 C4']]
 ].map(([title,key,bars,beats=4])=>{
  const events=bars.flatMap((bar,m)=>{
   let natural=false
@@ -63,6 +64,29 @@ songs[1].verses=[
  if(words.length!==count)throw Error(line+' '+words.length+' / '+count)
  return words
 }))
+
+// Full written range of the alto saxophone (Bb3–F6), up and back down.
+// Spell accidentals as flats, matching the default note names in the guide.
+const chromaticPitches=[...Array.from({length:32},(_,i)=>58+i),
+ ...Array.from({length:31},(_,i)=>88-i)]
+const chromaticNames=['C','_D','D','_E','E','F','_G','G','_A','A','_B','B']
+const chromaticEvents=chromaticPitches.map((midi,i)=>({
+ midi,m:Math.floor(i/4),duration:i===chromaticPitches.length-1?4:2
+}))
+const chromaticBars=[]
+for(let m=0;m<Math.ceil(chromaticEvents.length/4);m++){
+ const accidentals=new Map()
+ chromaticBars.push(chromaticEvents.filter(e=>e.m===m).map(({midi,duration})=>{
+  const octave=Math.floor(midi/12)-1
+  const [letter,flat]=[chromaticNames[midi%12].slice(-1),chromaticNames[midi%12].startsWith('_')]
+  const pitch=octave<5?letter+','.repeat(4-octave):letter.toLowerCase()+"'".repeat(octave-5)
+  const prefix=flat?'_':accidentals.get(pitch)?'=':''
+  accidentals.set(pitch,flat)
+  return prefix+pitch+duration
+ }).join(' '))
+}
+songs.push({title:'Escala cromática completa · Si♭ grave a Fá agudo',key:'C',
+ bars:chromaticBars,events:chromaticEvents,beats:4})
 
 // Each verse follows the same melody. Keep a single timeline across verses.
 export function arrangement(score,selection='all'){
