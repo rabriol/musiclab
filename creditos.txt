@@ -1,0 +1,9 @@
+SaxLab | Sax alto prateado
+Modelo de origem: Saxo Low Poly — JanP23
+https://sketchfab.com/3d-models/saxo-low-poly-56297e11e09c4d95a626b6fb657a242d
+CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/
+Arquivo obtido via Objaverse. Adaptação no Blender com separação da malha, novos materiais, ferragens, reposicionamento dos botões e marcações para o estudo da digitação.
+Referência de acabamento: Yamaha YAS-480S. Modelo genérico, sem vínculo com o fabricante.
+Iluminação HDRI: Studio Small 08 — Poly Haven, CC0
+https://polyhaven.com/a/studio_small_08
+Three.js e loaders — MIT, consulte LICENSE.txt.
