@@ -65,6 +65,29 @@ songs[1].verses=[
  return words
 }))
 
+// Full written range of the alto saxophone (Bb3–F6), up and back down.
+// Spell accidentals as flats, matching the default note names in the guide.
+const chromaticPitches=[...Array.from({length:32},(_,i)=>58+i),
+ ...Array.from({length:31},(_,i)=>88-i)]
+const chromaticNames=['C','_D','D','_E','E','F','_G','G','_A','A','_B','B']
+const chromaticEvents=chromaticPitches.map((midi,i)=>({
+ midi,m:Math.floor(i/4),duration:i===chromaticPitches.length-1?4:2
+}))
+const chromaticBars=[]
+for(let m=0;m<Math.ceil(chromaticEvents.length/4);m++){
+ const accidentals=new Map()
+ chromaticBars.push(chromaticEvents.filter(e=>e.m===m).map(({midi,duration})=>{
+  const octave=Math.floor(midi/12)-1
+  const [letter,flat]=[chromaticNames[midi%12].slice(-1),chromaticNames[midi%12].startsWith('_')]
+  const pitch=octave<5?letter+','.repeat(4-octave):letter.toLowerCase()+"'".repeat(octave-5)
+  const prefix=flat?'_':accidentals.get(pitch)?'=':''
+  accidentals.set(pitch,flat)
+  return prefix+pitch+duration
+ }).join(' '))
+}
+songs.push({title:'Escala cromática completa · Si♭ grave a Fá agudo',key:'C',
+ bars:chromaticBars,events:chromaticEvents,beats:4})
+
 // Each verse follows the same melody. Keep a single timeline across verses.
 export function arrangement(score,selection='all'){
  if(!score.verses)return score
