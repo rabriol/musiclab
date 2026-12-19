@@ -22,7 +22,7 @@ $('flat').onclick=()=>spelling(true)
 $('sharp').onclick=()=>spelling(false)
 function show(){
  let f=fing(n),hint=tips[n]||['Use só o dedo médio da mão esquerda nas chaves principais.','Deixe livres todas as chaves principais. Mantenha os dedos perto das pérolas.','Feche as seis chaves principais com as pontas dos dedos, sem fazer força.','Pressione também a chave de Mi♭ com o mínimo direito.','Deixe o anelar direito livre e mantenha os outros dedos relaxados.','Na mão direita, pressione apenas a chave do indicador.','Na mão direita, use apenas o dedo médio. Deixe o indicador solto.','Pressione as três chaves principais da mão esquerda. Deixe a mão direita relaxada.','Acione a chave de Sol♯ com o mínimo esquerdo.','Pressione o indicador e o médio da mão esquerda. Mantenha o anelar livre.','Cubra a chave de Si e a pequena chave bis com o mesmo indicador esquerdo.','Use apenas o indicador esquerdo nas chaves principais.'][n%12]
- $('label').textContent=quiz?'QUAL É A NOTA?':'NOTA SELECIONADA'
+ $('label').textContent=scoring?'NOTA ATUAL':quiz?'QUAL É A NOTA?':'NOTA SELECIONADA'
  $('note').innerHTML=quiz&&!done?'?':name(n)+'<span>'+oct(n)+'</span>'
  $('hands').innerHTML=['esquerda','direita'].map((h,j)=>'<div class="hand"><strong>Mão<br>'+h+'</strong>'+['Indicador','Médio','Anelar','Mínimo'].map((d,i)=>{
  let k=i+1+j*4,on=k===4?/[GCBb]/.test(f.replace('bis','')):k===8?/[ce]/.test(f):f.includes(k)||k===5&&f.includes('s')&&!f.includes('bis')
@@ -52,14 +52,124 @@ function show(){
  highlight(ids)
 }
 function random(){let [a,b]=ranges[range],old=n;do n=a+Math.floor(Math.random()*(b-a+1));while(n===old);done=false;show()}
-function mode(q){quiz=q;done=false;$('explore').className=q?'':'active';$('train').className=q?'active':'';q?random():show()}
+function mode(q){leaveScore();quiz=q;done=false;$('explore').className=q?'':'active';$('train').className=q?'active':'';q?random():show()}
 $('explore').onclick=()=>mode(false);$('train').onclick=()=>mode(true)
-let audio,voice
-$('listen').onclick=()=>{
+let audio,voice,scoring=false
+$('listen').onclick=()=>{pause();sound(1.4)}
+function sound(seconds){
  audio??=new AudioContext();audio.resume();voice?.disconnect()
  let t=audio.currentTime,o=audio.createOscillator(),g=voice=audio.createGain()
  o.frequency.value=440*2**((n-9-69)/12);o.setPeriodicWave(audio.createPeriodicWave(new Float32Array(10),new Float32Array([0,1,.63,.42,.26,.13,.15,.08,.04,.03])))
- g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.24,t+.065);g.gain.linearRampToValueAtTime(.18,t+.9);g.gain.exponentialRampToValueAtTime(.0001,t+1.4);o.connect(g).connect(audio.destination);o.start();o.stop(t+1.45)
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.24,t+Math.min(.045,seconds*.26));g.gain.linearRampToValueAtTime(.18,t+seconds*.76);g.gain.exponentialRampToValueAtTime(.0001,t+seconds);o.connect(g).connect(audio.destination);o.start();o.stop(t+seconds+.02)
 }
 show()
 import('./model.js').then(m=>{highlight=m.highlight;focusKey=m.focusKey;show()}).catch(e=>{console.error(e);$('model').innerHTML='<p style="padding:90px 25px">Ative o WebGL no navegador para ver o sax 3D. O guia de dedos continua disponível.</p>'})
+
+import {songs} from './songs.js'
+let song=songs[0],index=0,playing=false,ended=false,page='',timer,deadline,remaining=0,savedFlats
+songs.forEach(({title},i)=>$('song').add(new Option(title,i)))
+const unit=()=>30/Number($('tempo').value)
+function drawScore(){
+ const {bars,key,events}=song
+ const m=events[index].m
+ const count=$('staff').clientWidth<580?2:4
+ const first=Math.floor(m/count)*count
+ const number=first+':'+count
+ if(page!==number){
+  page=number
+  const abc='X:1\nM:4/4\nL:1/8\nK:'+key+'\n'+bars.slice(first,first+count).join(' | ')+(first+count===bars.length?' |]':' |')
+  ABCJS.renderAbc('staff',abc,{responsive:'resize',staffwidth:count*217,add_classes:true,paddingtop:6,paddingbottom:9,paddingleft:6,paddingright:6,foregroundColor:'#eef3f5'})
+  const start=events.findIndex(e=>e.m===first)
+  const groups=[...$('staff').querySelectorAll('.abcjs-note')]
+  const boxes=groups.map(g=>g.querySelector('.abcjs-notehead')?.getBBox()||g.getBBox())
+  groups.forEach((g,i)=>{
+   const j=start+i, pitch=events[j].midi,b=boxes[i],x=b.x+b.width/2
+   const hit=document.createElementNS(g.namespaceURI,'rect')
+   for(const [k,v] of Object.entries({x:x-14,y:b.y-11,width:28,height:31,rx:7,class:'halo'}))hit.setAttribute(k,v)
+   g.prepend(hit)
+   g.dataset.event=j
+   g.setAttribute('role','button')
+   g.setAttribute('tabindex','0')
+   g.setAttribute('aria-label',name(pitch)+oct(pitch)+', compasso '+(events[j].m+1))
+   g.onclick=()=>seek(j)
+   g.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();seek(j)}}
+  })
+ }
+ $('staff').querySelector('.current')?.classList.remove('current')
+ $('staff').querySelector('[data-event="'+index+'"]')?.classList.add('current')
+ $('progress').textContent='Compasso '+(m+1)+' de '+bars.length
+ $('now').textContent=name(n)+oct(n)+(ended?' · Fim':'')
+ $('prev').disabled=index===0
+ $('forward').disabled=index===events.length-1
+}
+function display(){
+ n=song.events[index].midi
+ range=n>=72?1:0
+ show()
+ drawScore()
+}
+function controls(){
+ $('play').textContent=playing?'Ⅱ Pausar':ended?'▶ Repetir':'▶ Tocar'
+}
+function pause(){
+ if(playing)remaining=Math.max(0,(deadline-audio.currentTime)/lastUnit)
+ playing=false
+ clearTimeout(timer)
+ voice?.disconnect()
+ controls()
+}
+let lastUnit
+function tick(){
+ const left=deadline-audio.currentTime
+ if(left>.005){timer=setTimeout(tick,left*1000);return}
+ if(index+1===song.events.length){pause();ended=true;controls();drawScore();return}
+ index++
+ remaining=0
+ start(deadline)
+}
+function start(at){
+ audio??=new AudioContext()
+ audio.resume()
+ if(ended){index=0;remaining=0;ended=false}
+ playing=true
+ lastUnit=unit()
+ deadline=(at??audio.currentTime)+(remaining||song.events[index].duration)*lastUnit
+ sound(Math.max(.04,deadline-audio.currentTime))
+ display()
+ controls()
+ timer=setTimeout(tick,Math.max(0,(deadline-audio.currentTime)*1000))
+}
+function seek(j,play=playing){
+ pause();index=j;remaining=0;ended=false
+ if(play)start()
+ else{display();controls()}
+}
+$('play').onclick=()=>playing?pause():start()
+$('restart').onclick=()=>seek(0)
+$('prev').onclick=()=>seek(index-1)
+$('forward').onclick=()=>seek(index+1)
+$('song').onchange=()=>{song=songs[$('song').value];page='';seek(0,false)}
+$('tempo').oninput=()=>{
+ $('bpm').textContent=$('tempo').value+' BPM'
+ if(playing){pause();start()}
+}
+$('scores').onclick=()=>{
+ if(scoring)return
+ savedFlats=flats;flats=true;quiz=done=false;scoring=true
+ document.body.classList.add('reading')
+ $('player').hidden=false
+ $('explore').className=$('train').className=''
+ $('scores').className='active'
+ if($('pins').textContent==='Mostrar dedos')$('pins').click()
+ $('reset').click()
+ display()
+}
+function leaveScore(){
+ if(!scoring)return
+ pause();scoring=false;flats=savedFlats
+ document.body.classList.remove('reading')
+ $('scores').className=''
+ $('player').hidden=true
+}
+new ResizeObserver(()=>{if(scoring)drawScore()}).observe($('staff'))
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing)pause()})
