@@ -21,14 +21,16 @@ function spelling(useFlats){
 $('flat').onclick=()=>spelling(true)
 $('sharp').onclick=()=>spelling(false)
 function show(){
- const lowA=scoring&&n===57
- let f=fing(lowA?69:n),hint=tips[n]||['Use só o dedo médio da mão esquerda nas chaves principais.','Deixe livres todas as chaves principais. Mantenha os dedos perto das pérolas.','Feche as seis chaves principais com as pontas dos dedos, sem fazer força.','Pressione também a chave de Mi♭ com o mínimo direito.','Deixe o anelar direito livre e mantenha os outros dedos relaxados.','Na mão direita, pressione apenas a chave do indicador.','Na mão direita, use apenas o dedo médio. Deixe o indicador solto.','Pressione as três chaves principais da mão esquerda. Deixe a mão direita relaxada.','Acione a chave de Sol♯ com o mínimo esquerdo.','Pressione o indicador e o médio da mão esquerda. Mantenha o anelar livre.','Cubra a chave de Si e a pequena chave bis com o mesmo indicador esquerdo.','Use apenas o indicador esquerdo nas chaves principais.'][n%12]
- if(lowA)hint='O Lá3 fica abaixo do alcance do sax alto. A digitação mostra o Lá4 como alternativa.'
- $('label').textContent=lowA?'DIGITAÇÃO ALTERNATIVA · LÁ4':scoring?'NOTA ATUAL':quiz?'QUAL É A NOTA?':'NOTA SELECIONADA'
+ // Notes outside the alto sax range show the same note one or more octaves inside it.
+ const alt=scoring&&(n<58||n>89)?n+12*(n<58?Math.ceil((58-n)/12):-Math.ceil((n-89)/12)):null
+ const m=alt??n
+ let f=fing(m),hint=tips[m]||['Use só o dedo médio da mão esquerda nas chaves principais.','Deixe livres todas as chaves principais. Mantenha os dedos perto das pérolas.','Feche as seis chaves principais com as pontas dos dedos, sem fazer força.','Pressione também a chave de Mi♭ com o mínimo direito.','Deixe o anelar direito livre e mantenha os outros dedos relaxados.','Na mão direita, pressione apenas a chave do indicador.','Na mão direita, use apenas o dedo médio. Deixe o indicador solto.','Pressione as três chaves principais da mão esquerda. Deixe a mão direita relaxada.','Acione a chave de Sol♯ com o mínimo esquerdo.','Pressione o indicador e o médio da mão esquerda. Mantenha o anelar livre.','Cubra a chave de Si e a pequena chave bis com o mesmo indicador esquerdo.','Use apenas o indicador esquerdo nas chaves principais.'][m%12]
+ if(alt!==null)hint='Essa nota fica fora da extensão do sax alto. A digitação mostra '+name(alt)+oct(alt)+', '+(alt>n?'uma oitava acima':'uma oitava abaixo')+'.'
+ $('label').textContent=alt!==null?'DIGITAÇÃO ALTERNATIVA · '+name(alt).toUpperCase()+oct(alt):scoring?'NOTA ATUAL':quiz?'QUAL É A NOTA?':'NOTA SELECIONADA'
  $('note').innerHTML=quiz&&!done?'?':name(n)+'<span>'+oct(n)+'</span>'
  $('hands').innerHTML=['esquerda','direita'].map((h,j)=>'<div class="hand"><strong>Mão<br>'+h+'</strong>'+['Indicador','Médio','Anelar','Mínimo'].map((d,i)=>{
  let k=i+1+j*4,on=k===4?/[GCBb]/.test(f.replace('bis','')):k===8?/[ce]/.test(f):f.includes(k)||k===5&&f.includes('s')&&!f.includes('bis')
- return '<div class="finger '+(on?'on':'')+'" aria-label="'+d+(on?' pressionado':' livre')+'"><b>'+k+'</b>'+(k===5&&n>=88?'Ind. lateral':d)+'</div>'}).join('')+'</div>').join('')
+ return '<div class="finger '+(on?'on':'')+'" aria-label="'+d+(on?' pressionado':' livre')+'"><b>'+k+'</b>'+(k===5&&m>=88?'Ind. lateral':d)+'</div>'}).join('')+'</div>').join('')
  $('oct').className=f.includes('O')?'on':'';$('oct').textContent=f.includes('O')?'Use o polegar esquerdo':'Solta'
  $('tip').innerHTML=icon('M9 18h6M10 21h4M9 15c0-3-4-3-4-8a7 7 0 0 1 14 0c0 5-4 5-4 8z')+(quiz&&!done?'Observe os dedos em verde e a chave de oitava. Escolha a nota correspondente.':hint)
  $('tabs').replaceChildren();$('keys').replaceChildren();$('feedback').textContent=''
@@ -54,9 +56,10 @@ function show(){
  highlight(ids)
 }
 function random(){let [a,b]=ranges[range],old=n;do n=a+Math.floor(Math.random()*(b-a+1));while(n===old);done=false;show()}
-function mode(q){leaveScore();quiz=q;done=false;$('explore').className=q?'':'active';$('train').className=q?'active':'';q?random():show()}
+function mode(q){hooks.leave();quiz=q;done=false;$('explore').className=q?'':'active';$('train').className=q?'active':'';q?random():show()}
 $('explore').onclick=()=>mode(false);$('train').onclick=()=>mode(true)
-let audio,wave,scoring=false,pending=false,audioRequest=0
+const hooks={leave(){},pause(){}}
+let audio,wave,scoring=false,audioRequest=0
 const voices=new Set()
 function audioStatus(message=''){
  for(const id of ['audio-status','player-status']){
@@ -98,22 +101,22 @@ function audioError(error){
  audioStatus('Não foi possível ativar o áudio. Verifique o volume e o modo silencioso e toque novamente.')
 }
 $('listen').onclick=async()=>{
- pause()
+ hooks.pause()
  const request=audioRequest,midi=n
  audioStatus()
  try{
   await prepareAudio()
   if(request!==audioRequest)return
-  sound(midi,audio.currentTime+.04,1.4)
+  sound(midi-9,audio.currentTime+.04,1.4)
  }catch(error){if(request===audioRequest)audioError(error)}
 }
-function sound(midi,t,seconds){
+function sound(midi,t,seconds,level=1){
  const o=audio.createOscillator(),g=audio.createGain()
- o.frequency.value=440*2**((midi-9-69)/12)
+ o.frequency.value=440*2**((midi-69)/12)
  o.setPeriodicWave(wave)
  g.gain.setValueAtTime(0,t)
- g.gain.linearRampToValueAtTime(.24,t+Math.min(.012,seconds*.25))
- g.gain.linearRampToValueAtTime(.18,t+seconds*.78)
+ g.gain.linearRampToValueAtTime(.24*level,t+Math.min(.012,seconds*.25))
+ g.gain.linearRampToValueAtTime(.18*level,t+seconds*.78)
  g.gain.exponentialRampToValueAtTime(.0001,t+seconds)
  o.connect(g).connect(audio.destination)
  voices.add(o)
@@ -124,233 +127,4 @@ function sound(midi,t,seconds){
 show()
 import('./model.js').then(m=>{highlight=m.highlight;focusKey=m.focusKey;show()}).catch(e=>{console.error(e);$('model').innerHTML='<p style="padding:90px 25px">Ative o WebGL no navegador para ver o sax 3D. O guia de dedos continua disponível.</p>'})
 
-import {songs,arrangement} from './songs.js?v=135'
-let song=arrangement(songs[0]),index=0,playing=false,ended=false,page='',frame,remaining=0,savedFlats
-songs.forEach(({title},i)=>$('song').add(new Option(title,i)))
-const unit=()=>30/Number($('tempo').value)
-function drawScore(){
- const {bars,key,events}=song
- const m=events[index].m
- const verse=song.lyrics
- $('verse').hidden=!verse
- const narrow=$('staff').clientWidth<(verse?740:580)
- const pickup=song.beats===3
- const lineSize=pickup?5:4
- // In 4/4 with a pickup, the first line also carries the pickup bar.
- const lead=song.pickup&&!pickup?1:0
- const local=m%(song.barsPerVerse||Infinity),verseStart=m-local
- const lineStart=lead?verseStart+(local<=lineSize?0:lead+Math.floor((local-lead)/lineSize)*lineSize):m-m%lineSize
- const lineLen=lead&&lineStart===verseStart?lineSize+1:lineSize
- const nextHalf=narrow && m-lineStart>=lineLen-2
- const first=lineStart+(nextHalf?lineLen-2:0)
- const count=narrow?(nextHalf?2:lineLen-2):lineLen
- const measure=k=>pickup?Math.floor(k/5)*4+k%5:song.pickup?k%(song.barsPerVerse||Infinity):k+1
- const position=k=>measure(k)===0?'Anacruse':'Compasso '+measure(k)
- const number=first+':'+count
- if(page!==number){
-  page=number
-  let abc='X:1\nM:'+song.beats+'/4\nL:1/8\nK:'+key+'\n'+bars.slice(first,first+count).join(' | ')+(first+count===bars.length?' |]':' |')
-  if(verse){
-   const words=verse.filter((_,j)=>events[j].m>=first&&events[j].m<first+count)
-   abc+='\nw: '+words.join(' ').replaceAll('- ','-')
-  }
-  ABCJS.renderAbc('staff',abc,{responsive:'resize',formatting:{vocalfont:'Arial 15'},staffwidth:narrow?434:868,add_classes:true,paddingtop:6,paddingbottom:9,paddingleft:6,paddingright:6,foregroundColor:'#eef3f5'})
-  const start=events.findIndex(e=>e.m===first)
-  const groups=[...$('staff').querySelectorAll('.abcjs-note')]
-  const boxes=groups.map(g=>g.querySelector('.abcjs-notehead')?.getBBox()||g.getBBox())
-  const change=song.passingChord
-  if(change){
-   const i=groups.findIndex((_,i)=>{
-    const e=events[start+i]
-    return e.m%(song.barsPerVerse||Infinity)===change.bar &&
-     events.slice(start,start+i).filter(x=>x.m===e.m).reduce((t,x)=>t+x.duration,0)===(change.beat-1)*2
-   })
-   const base=groups[i]?.querySelector('.abcjs-chord')
-   if(base&&boxes[i+1]){
-    const passing=base.cloneNode(false)
-    passing.textContent=change.label
-    base.after(passing)
-    const a=base.getBBox(),b=passing.getBBox()
-    const left=groups[i-1].querySelector('.abcjs-chord').getBBox()
-    const right=groups[i+1].querySelector('.abcjs-chord').getBBox()
-    const x=left.x+left.width+4
-    const scale=Math.min(1,(right.x-x-8)/(a.width+b.width))
-    const offset=Math.min(a.x,right.x-8-(a.width+b.width)*scale)
-    base.setAttribute('transform','translate('+(offset-a.x*scale)+' 0) scale('+scale+' 1)')
-    passing.setAttribute('transform','translate('+(offset+4+(a.width-b.x)*scale)+' 0) scale('+scale+' 1)')
-   }
-  }
-  groups.forEach((g,i)=>{
-   const j=start+i, pitch=events[j].midi,b=boxes[i],x=b.x+b.width/2
-   const hit=document.createElementNS(g.namespaceURI,'rect')
-   for(const [k,v] of Object.entries({x:x-14,y:b.y-11,width:28,height:31,rx:7,class:'halo'}))hit.setAttribute(k,v)
-   g.prepend(hit)
-   g.dataset.event=j
-   g.setAttribute('role','button')
-   g.setAttribute('tabindex','0')
-   g.setAttribute('aria-label',name(pitch)+oct(pitch)+', '+position(events[j].m).toLowerCase())
-   g.onclick=()=>seek(j)
-   g.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();seek(j)}}
-  })
- }
- $('staff').querySelector('.current')?.classList.remove('current')
- $('staff').querySelector('[data-event="'+index+'"]')?.classList.add('current')
- if(verse){
-  let syllable=index
-  while(verse[syllable]==='*')syllable--
-  $('staff').querySelector('.sung')?.classList.remove('sung')
-  $('staff').querySelector('[data-event="'+syllable+'"]')?.classList.add('sung')
- }
- const stanza=verse?(song.firstVerse+Math.floor(m/song.barsPerVerse))+'ª estrofe · ':''
- $('progress').textContent=stanza+position(m)+(measure(m)?' de '+measure(bars.length-1):'')
- $('now').textContent=name(n)+oct(n)+(n===57?' · Toque Lá4':'')+(ended?' · Fim':'')
- $('prev').disabled=index===0
- $('forward').disabled=index===events.length-1
-}
-function display(){
- flats=!['D','G'].includes(song.key)
- n=song.events[index].midi
- range=Math.max(0,ranges.findIndex(([low,high])=>n>=low&&n<=high))
- show()
- drawScore()
-}
-function controls(){
- $('play').textContent=pending?'Cancelar':playing?'Ⅱ Pausar':ended?'▶ Repetir':'▶ Tocar'
-}
-// The rendering clock can lead the speakers, especially on wireless outputs.
-function audibleTime(){
- const stamp=audio.getOutputTimestamp?.()
- const now=audio.currentTime
- if(stamp?.performanceTime>0 && stamp.contextTime>0){
-  const age=(performance.now()-stamp.performanceTime)/1000
-  if(Math.abs(age)<.25)return Math.min(now,stamp.contextTime+age)
- }
- return now-(audio.outputLatency||0)-(audio.baseLatency||0)
-}
-let lastUnit,firstTime
-const ends=[]
-function pause(){
- audioRequest++
- pending=false
- audioStatus()
- if(playing){
-  const before=index
-  const time=Math.max(firstTime,audibleTime())
-  while(index+1<ends.length && ends[index]<=time)index++
-  remaining=Math.max(0,(ends[index]-time)/lastUnit)
-  if(index!==before)display()
- }
- playing=false
- cancelAnimationFrame(frame)
- silence()
- controls()
-}
-function tick(){
- const time=audibleTime()
- const previous=index
- while(index+1<ends.length && ends[index]<=time)index++
- if(previous!==index)display()
- if(time>=ends[index]){
-  pause();ended=true;remaining=0;controls();drawScore();return
- }
- frame=requestAnimationFrame(tick)
-}
-async function start(){
- const request=++audioRequest
- pending=true
- audioStatus('Ativando áudio…')
- controls()
- try{
-  await prepareAudio()
- }catch(error){
-  if(request===audioRequest){pending=false;controls();audioError(error)}
-  return
- }
- if(request!==audioRequest)return
- pending=false
- audioStatus()
- silence()
- if(ended){index=0;remaining=0;ended=false}
- playing=true
- lastUnit=unit()
- ends.length=song.events.length
- firstTime=audio.currentTime+.04
- let at=firstTime
- for(let j=index;j<song.events.length;j++){
-  const event=song.events[j]
-  const length=(j===index&&remaining?remaining:event.duration)*lastUnit
-  sound(event.midi,at,length)
-  at+=length
-  ends[j]=at
- }
- remaining=0
- display()
- controls()
- frame=requestAnimationFrame(tick)
-}
-function seek(j,play=playing||pending){
- pause();index=j;remaining=0;ended=false
- if(play)start()
- else{display();controls()}
-}
-$('play').onclick=()=>playing||pending?pause():start()
-$('restart').onclick=()=>seek(0)
-$('prev').onclick=()=>seek(index-1)
-$('forward').onclick=()=>seek(index+1)
-function loadScore(resume){
- pause()
- song=arrangement(songs[$('song').value],$('verse').value)
- page=''
- seek(0,resume)
-}
-$('verse').onchange=()=>loadScore(playing||pending)
-$('song').onchange=()=>{ $('verse').value='all'
- $('tempo').value=songs[$('song').value].bpm??90
- updateTempo()
- loadScore(false) }
-function updateTempo(){
- const tempo=$('tempo'),value=Number(tempo.value)
- $('bpm').textContent=value+' BPM'
- $('tempo-down').disabled=value<=Number(tempo.min)
- $('tempo-up').disabled=value>=Number(tempo.max)
-}
-function changeTempo(delta){
- const tempo=$('tempo'),previous=Number(tempo.value)
- tempo.value=String(Math.min(Number(tempo.max),Math.max(Number(tempo.min),previous+delta)))
- if(Number(tempo.value)!==previous)$('tempo').oninput()
-}
-$('tempo').oninput=()=>{
- updateTempo()
- if(playing){pause();start()}
-}
-$('tempo-down').onclick=()=>changeTempo(-1)
-$('tempo-up').onclick=()=>changeTempo(1)
-$('tempo').value=song.bpm??90
-updateTempo()
-$('scores').onclick=()=>{
- if(scoring)return
- savedFlats=flats;quiz=done=false;scoring=true
- document.body.classList.add('reading')
- $('player').hidden=false
- $('explore').className=$('train').className=''
- $('scores').className='active'
- if($('pins').textContent==='Mostrar dedos')$('pins').click()
- $('reset').click()
- display()
-}
-function leaveScore(){
- if(!scoring)return
- pause();scoring=false;flats=savedFlats
- if(n===57)n=69
- document.body.classList.remove('reading')
- $('scores').className=''
- $('player').hidden=true
-}
-new ResizeObserver(()=>{if(scoring)drawScore()}).observe($('staff'))
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&(playing||pending))pause()})
-
-if(['#1','#2','#126'].includes(location.hash)){
- $('song').value=String(songs.findIndex(s=>s.title.startsWith(location.hash.slice(1)+' ·')))
- $('song').onchange()
- $('scores').click()
-}
+import('./player.js?v=200').then(p=>p.start({$,show,spelling:useFlats=>{flats=useFlats},state:{get n(){return n},set n(v){n=v},get range(){return range},set range(v){range=v},get flats(){return flats},set flats(v){flats=v},get scoring(){return scoring},set scoring(v){scoring=v},get quiz(){return quiz},set quiz(v){quiz=v},get done(){return done},set done(v){done=v}},ranges,name,oct,prepareAudio,sound,silence,audioStatus,audioError,audio:()=>audio,leaveHooks:hooks})).catch(e=>console.error('SaxLab: player',e))
