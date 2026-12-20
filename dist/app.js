@@ -124,7 +124,7 @@ function sound(midi,t,seconds){
 show()
 import('./model.js').then(m=>{highlight=m.highlight;focusKey=m.focusKey;show()}).catch(e=>{console.error(e);$('model').innerHTML='<p style="padding:90px 25px">Ative o WebGL no navegador para ver o sax 3D. O guia de dedos continua disponível.</p>'})
 
-import {songs,arrangement} from './songs.js?v=132'
+import {songs,arrangement} from './songs.js?v=135'
 let song=arrangement(songs[0]),index=0,playing=false,ended=false,page='',frame,remaining=0,savedFlats
 songs.forEach(({title},i)=>$('song').add(new Option(title,i)))
 const unit=()=>30/Number($('tempo').value)
@@ -136,11 +136,15 @@ function drawScore(){
  const narrow=$('staff').clientWidth<(verse?740:580)
  const pickup=song.beats===3
  const lineSize=pickup?5:4
- const lineStart=m-m%lineSize
- const nextHalf=narrow && m-lineStart>=lineSize-2
- const first=lineStart+(nextHalf?lineSize-2:0)
- const count=narrow?(nextHalf?2:lineSize-2):lineSize
- const measure=k=>pickup?Math.floor(k/5)*4+k%5:k+1
+ // In 4/4 with a pickup, the first line also carries the pickup bar.
+ const lead=song.pickup&&!pickup?1:0
+ const local=m%(song.barsPerVerse||Infinity),verseStart=m-local
+ const lineStart=lead?verseStart+(local<=lineSize?0:lead+Math.floor((local-lead)/lineSize)*lineSize):m-m%lineSize
+ const lineLen=lead&&lineStart===verseStart?lineSize+1:lineSize
+ const nextHalf=narrow && m-lineStart>=lineLen-2
+ const first=lineStart+(nextHalf?lineLen-2:0)
+ const count=narrow?(nextHalf?2:lineLen-2):lineLen
+ const measure=k=>pickup?Math.floor(k/5)*4+k%5:song.pickup?k%(song.barsPerVerse||Infinity):k+1
  const position=k=>measure(k)===0?'Anacruse':'Compasso '+measure(k)
  const number=first+':'+count
  if(page!==number){
@@ -158,7 +162,7 @@ function drawScore(){
   if(change){
    const i=groups.findIndex((_,i)=>{
     const e=events[start+i]
-    return e.m%song.barsPerVerse===change.bar &&
+    return e.m%(song.barsPerVerse||Infinity)===change.bar &&
      events.slice(start,start+i).filter(x=>x.m===e.m).reduce((t,x)=>t+x.duration,0)===(change.beat-1)*2
    })
    const base=groups[i]?.querySelector('.abcjs-chord')
@@ -204,7 +208,7 @@ function drawScore(){
  $('forward').disabled=index===events.length-1
 }
 function display(){
- flats=song.key!=='D'
+ flats=!['D','G'].includes(song.key)
  n=song.events[index].midi
  range=Math.max(0,ranges.findIndex(([low,high])=>n>=low&&n<=high))
  show()
@@ -345,7 +349,7 @@ function leaveScore(){
 new ResizeObserver(()=>{if(scoring)drawScore()}).observe($('staff'))
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&(playing||pending))pause()})
 
-if(['#1','#126'].includes(location.hash)){
+if(['#1','#2','#126'].includes(location.hash)){
  $('song').value=String(songs.findIndex(s=>s.title.startsWith(location.hash.slice(1)+' ·')))
  $('song').onchange()
  $('scores').click()

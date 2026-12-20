@@ -9,27 +9,34 @@ export const songs=[
  ['1 · Altamente os céus proclamam · Louvores ao Rei','D',[...opening,...opening,
  'E2 F2 EC A,2','G2 F2 EC A,2','A2 G2 F3 F','^G3 G A4',
  'd3 c B2 A2','B3 A AG F2','E2 FG AB GE','D2 FE D4']],
+ // Louvores ao Rei, nº 2 (Leoni), written as in the hymnal (G major, like hymn 1).
+ // Pickup of one beat; the last bar keeps the remaining three.
+ ['2 · Ao Deus de Abraão louvai · Louvores ao Rei','G',[
+ 'B,2','E2 F2 G2 A2','B6 G2','A2 B2 c2 d2','B6 F2',
+ 'G2 A2 B2 c2','d2 F2 G2 c2','B4 A4','G6 G2',
+ 'B2 B2 B2 B2','A6 GF','EF GA B2 E2','F6 B,2',
+ 'E2 F2 G2 A2','B2 AB c2 BA','G4 F4','E6'],4,2],
  ['126 · Fonte de toda bênção','Eb',[...refrain,...refrain,...bridge,...refrain],3],
  ['Ode à alegria','C',['E2 E2 F2 G2','G2 F2 E2 D2','C2 C2 D2 E2','E3 D D4',
  'E2 E2 F2 G2','G2 F2 E2 D2','C2 C2 D2 E2','D3 C C4']],
  ['Brilha, brilha, estrelinha','C',[...star,...middle,...middle,...star]],
  ['Escala de Dó maior','C',['C2 D2 E2 F2','G2 A2 B2 c2','B2 A2 G2 F2','E2 D2 C4']]
-].map(([title,key,bars,beats=4])=>{
+].map(([title,key,bars,beats=4,pickup=0])=>{
  const events=bars.flatMap((bar,m)=>{
-  const signature={D:{F:1,C:1},Eb:{B:-1,E:-1,A:-1},C:{}}[key]
+  const signature={D:{F:1,C:1},G:{F:1},Eb:{B:-1,E:-1,A:-1},C:{}}[key]
   const accidentals=new Map()
-  const notes=Array.from(bar.matchAll(/([=^_]?)([A-Ga-g])([,']*)([234/]?)/g),([,sign,p,octaves,d])=>{
+  const notes=Array.from(bar.matchAll(/([=^_]?)([A-Ga-g])([,']*)([2346/]?)/g),([,sign,p,octaves,d])=>{
    const letter=p.toUpperCase(),pitch=p+octaves
    if(sign)accidentals.set(pitch,{'=':0,'^':1,'_':-1}[sign])
    const offset=accidentals.get(pitch)??signature[letter]??0
    const midi={C:60,D:62,E:64,F:65,G:67,A:69,B:71}[letter]+12*((octaves.startsWith(',')?-octaves.length:octaves.length)+Number(p!==letter))+offset
    return {midi,m,duration:d==='/'?.5:Number(d||1)}
   })
-  const expected=beats===3?[2,6,6,6,4][m%5]:beats*2
+  const expected=beats===3?[2,6,6,6,4][m%5]:pickup&&m===0?pickup:pickup&&m===bars.length-1?beats*2-pickup:beats*2
   if(notes.reduce((a,b)=>a+b.duration,0)!==expected)throw Error(title+' '+m)
   return notes
  })
- return {title,key,bars,events,beats}
+ return {title,key,bars,events,beats,pickup}
 })
 
 // Louvores ao Rei, nº 1. Add chord labels only after parsing the solo voice.
@@ -45,13 +52,27 @@ const chords=[...harmony,...harmony,
  ['D/F#',null,'G','D'],['G','D/F#','A/E',null,'D'],
  ['A','A/G',null,'D/F#',null,'G'],['D/A','A7',null,'D']
 ]
-songs[0].bars=songs[0].bars.map((bar,m)=>{
- let i=0
- return bar.replace(/\^?[A-Ga-g]/g,note=>{
-  const chord=chords[m][i++]
-  return chord?'"'+chord+'"'+note:note
+function addChords(score,chords){
+ score.bars=score.bars.map((bar,m)=>{
+  let i=0
+  return bar.replace(/[=^_]?[A-Ga-g]/g,note=>{
+   const chord=chords[m][i++]
+   return chord?'"'+chord+'"'+note:note
+  })
  })
-})
+}
+addChords(songs[0],chords)
+
+// Louvores ao Rei, nº 2. Chords as printed in the hymnal.
+songs[1].bpm=100
+// B7 enters on the last beat of the penultimate bar, under the held F#.
+songs[1].passingChord={bar:15,beat:3,label:'B7'}
+addChords(songs[1],[
+ ['Em'],[null,'B/D#','Em','C'],['B','G/B'],['C','E/B','Am','D'],['G','B'],
+ ['Em','D','G','C/E'],['G/B','D7','Em','C'],['G/D','D7'],['G',null],
+ [null,'B7/D#','Em','G/B'],['D','B7/D#',null],['Em',null,'C',null,'G','Am6'],['B',null],
+ ['Em/G','B','Em','D'],['G','Am/C',null,'E/B','Am','D7/A'],['Em/B','B'],['Em']
+])
 
 // Asterisk sustains the preceding syllable. Tilde joins words on one note.
 songs[0].verses=[
@@ -69,7 +90,7 @@ songs[0].verses=[
   'Ó, que paz que','a- le- gri- * a','Há de * ser, * Si- *','ão, em * Ti!']
 ].map(verse=>verse.flatMap(bar=>bar.split(' ')))
 
-songs[1].verses=[
+songs[2].verses=[
  ['Ma- nan- cial de to- da ben- ção, Vem o can- to me~ins- pi- rar;',
   'Dons de Deus, que nun- ca ces- sam, Que- ro~em al- to som lou- var;',
   'Oh, en- * si- na~o no- vo can- * to Dos re- * mi- dos lá da luz',
@@ -84,10 +105,40 @@ songs[1].verses=[
   'Se- la~o co- ra- ção vo- lan- te Pa- ra~o céu, meu Sal- va- dor!']
 ].map(lines=>lines.flatMap((line,i)=>{
  const words=line.split(' ')
- const count=songs[1].events.filter(e=>Math.floor(e.m/5)===i).length
+ const count=songs[2].events.filter(e=>Math.floor(e.m/5)===i).length
  if(words.length!==count)throw Error(line+' '+words.length+' / '+count)
  return words
 }))
+
+// Letra do hino 2: preencha cada estrofe com um texto por compasso, uma sílaba por nota.
+// Notas por compasso: 1 | 4 2 4 2 | 4 4 2 2 | 4 3 6 2 | 4 6 2 1  (53 no total)
+// Hífen junta sílabas da mesma palavra (A- braão), * prolonga a sílaba anterior
+// e ~ junta duas palavras na mesma nota (no~a). Estrofes vazias ficam sem letra.
+const hymn2=[
+ ['Ao','Deus de~A- braão lou-','vai; Do','vas- to Céu Se-','nhor; E-',
+  'ter- no~e po- de-','ro- so Pai, e','Deus de~a-','mor. Au-',
+  'gus- to Deus Jeo-','vá, Que *','Ter- * ra~e * Céu cri-','ou; Mi-',
+  'nh’al- ma~o no- me','lou- va- * rá, Do *','gran- de~Eu','Sou.'],
+ ['Ao','Deus de~A- braão lou-','vai; Eis,','por man- da- do','Seu, Dei-',
+  'xan- do es- te','mun- do de~ais, i-','rei ao','Céu. O',
+  'mun- do des- pre-','zei, Seu *','lu- * cro~e * seu lou-','vor, E',
+  'Deus por meu qui-','nhão to- * mei E *','pro- te-','tor.'],
+ ['Meu','Deus por Si ju-','rou; E','nE- le con- fi-','ei, E',
+  'pa- ra~o Céu que','pre- pa- rou eu','su- bi-','rei. Seu',
+  'ros- to hei de','ver, Fir- *','ma- * do~em * Seu a-','mor, E',
+  'pa- ra sem- pre~en-','gran- de ce- rei Meu *','Re- den-','tor.']
+]
+if(hymn2.some(verse=>verse.length)){
+ const perBar=songs[1].bars.map((_,m)=>songs[1].events.filter(e=>e.m===m).length)
+ songs[1].verses=hymn2.map((verse,v)=>{
+  if(verse.length!==perBar.length)throw Error('Hino 2, estrofe '+(v+1)+': '+verse.length+' compassos, esperado '+perBar.length)
+  return verse.flatMap((bar,m)=>{
+   const words=bar.trim().split(/\s+/)
+   if(words.length!==perBar[m])throw Error('Hino 2, estrofe '+(v+1)+', compasso '+m+': '+words.length+' sílabas, esperado '+perBar[m])
+   return words
+  })
+ })
+}
 
 // Full written range of the alto saxophone (Bb3–F6), up and back down.
 // Spell accidentals as flats, matching the default note names in the guide.
