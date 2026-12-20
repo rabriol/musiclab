@@ -3,7 +3,7 @@
 import {load, arrange, lines, toAbc, part, INSTRUMENTS, VOICE_NAMES, measureOfArranged, passMeasure,
   measureNumber, fifths, TICKS, validate} from './score.js?v=200'
 
-const VERSION = 200
+const VERSION = 201
 export function start(app) {
   const {$, show, state, ranges, prepareAudio, sound, silence, audioStatus, audioError} = app
   let catalog = [], base = null, view = null, concert = null, a = null, events = []
@@ -61,7 +61,12 @@ export function start(app) {
     index = at === null ? 0 : Math.max(0, events.findIndex(e => e.t + e.d > at))
     remaining = 0; ended = false; page = ''
     const info = INSTRUMENTS[inst]
-    document.body.classList.toggle('no-sax', inst !== 'hinario' && !info.sax)
+    const has3d = ['violino', 'clarinete', 'trompete'].includes(inst)
+    document.body.classList.toggle('no-sax', inst !== 'hinario' && !info.sax && !has3d)
+    document.body.classList.toggle('inst3d', has3d)
+    $('other3d').hidden = !has3d
+    $('inst-info').hidden = !has3d
+    if (has3d) instrument3d().then(m => { m.setInstrument(inst); display() })
     const warn = $('range-warning')
     if (view.outOfRange?.length) {
       const bars = [...new Set(view.outOfRange)]
@@ -163,9 +168,27 @@ export function start(app) {
       if (box.top < 80 || box.bottom > innerHeight - 40) g.scrollIntoView({block: 'center', behavior: 'smooth'})
     }
   }
+  // Violin, clarinet and trumpet in 3D are loaded only when chosen.
+  let i3 = null
+  function instrument3d() {
+    i3 ??= import('./instruments3d.js?v=' + VERSION).then(async m => { await m.mount($('other3d')); return m })
+    return i3
+  }
   function display() {
     const note = events[index]
     if (!note) return
+    if (document.body.classList.contains('inst3d')) instrument3d().then(m => {
+      const info = m.showNote(note.midi)
+      const names = {C:'Dó',D:'Ré',E:'Mi',F:'Fá',G:'Sol',A:'Lá',B:'Si'}
+      $('i3-note').innerHTML = names[note.letter] + note.acc.replace('##', '𝄪').replace('#', '♯').replace('bb', '𝄫').replace('b', '♭') + '<span>' + note.oct + '</span>'
+      $('i3-title').textContent = info?.title ?? ''
+      $('i3-lines').replaceChildren(...(info?.lines ?? []).map(([k, v]) => {
+        const row = document.createElement('div'); row.className = 'i3-row'
+        row.append(Object.assign(document.createElement('b'), {textContent: k}), Object.assign(document.createElement('span'), {textContent: v}))
+        return row
+      }))
+      $('i3-tip').textContent = info?.tip ?? ''
+    })
     state.flats = fifths(a.key) < 0
     state.n = note.midi
     state.range = Math.max(0, ranges.findIndex(([lo, hi]) => note.midi >= lo && note.midi <= hi))
@@ -337,7 +360,8 @@ export function start(app) {
     state.scoring = false
     state.flats = app.savedFlats ?? state.flats
     if (state.n < 58 || state.n > 89) state.n = 67
-    document.body.classList.remove('reading', 'score-only', 'no-sax')
+    document.body.classList.remove('reading', 'score-only', 'no-sax', 'inst3d')
+    $('other3d').hidden = $('inst-info').hidden = true
     $('only-score').setAttribute('aria-pressed', 'false')
     $('only-score').textContent = 'Só partitura'
     $('scores').className = ''

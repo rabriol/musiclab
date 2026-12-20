@@ -146,7 +146,9 @@ export function part(s, voice, instrumentId, octave = null) {
   const interval = [steps + 7 * best, semis + 12 * best]
   const notes = s.parsed[voice].map(n => n.rest ? {...n} : {...n, ...transposePitch(n, interval), concert: n.midi})
   const p = {...s, key: transposeKey(s.key, [steps, semis]), staves: [{clef: inst.clef, voices: [voice]}],
-    parsed: {[voice]: notes}, voiceOrder: [voice], melody: voice, octave: best, instrument: instrumentId}
+    parsed: {[voice]: notes}, voiceOrder: [voice], melody: voice, octave: best, instrument: instrumentId,
+    // The lyrics belong to the melody; other voices are shown without them.
+    lyrics: voice === s.melody ? s.lyrics : []}
   p.outOfRange = notes.filter(n => !n.rest && (n.midi < inst.range[0] || n.midi > inst.range[1])).map(n => measureNumber(s, measureOf(s, n.t)))
   // Chords follow the instrument's written key.
   if (steps || semis) p.chords = s.chords.map(c => ({...c, c: transposeChord(c.c, [steps, semis])}))
