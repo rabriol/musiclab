@@ -91,10 +91,14 @@ export function start(app) {
 
   // ---- Drawing ----------------------------------------------------------
   const onlyScore = () => document.body.classList.contains('score-only')
-  // The whole score is always shown; narrow screens get two measures per line.
+  // With the instrument on screen, only the current line of the hymn is shown;
+  // "Só partitura" shows the whole score. Narrow screens get two measures per line.
   function visibleLines() {
     const narrow = $('staff').clientWidth < (d.verses ? 740 : 580)
-    return lines(d, narrow ? 2 : 4)
+    const all = lines(d, narrow ? 2 : 4)
+    if (onlyScore()) return all
+    const m = measureOfArranged(d, toDisplay.get(events[index]).t)
+    return [all.find(([f, t]) => m >= f && m < t) ?? all[0]]
   }
   // Verse being sung now (0-based), for the stacked lyrics.
   const currentVerse = () => (a.firstVerse - 1) + Math.floor(events[index].t / a.length)
