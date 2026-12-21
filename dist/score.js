@@ -214,7 +214,7 @@ export function lines(a, lineSize = 4) {
 }
 // Build ABC for a list of lines [[from, to), ...] of an arranged score.
 // Returns {abc, map} where map lists, per voice, the notes in rendering order.
-export function toAbc(a, ranges, {chords = true, lyrics = true} = {}) {
+export function toAbc(a, ranges, {chords = true, lyrics = true, verses = null} = {}) {
   const keyAcc = keyAccidentals(a.key)
   const head = ['X:1', 'M:' + a.meter, 'L:1/16', 'K:' + a.key]
   const staffSpec = a.staves.map(st => st.voices.length > 1 ? '(' + st.voices.join(' ') + ')' : st.voices[0])
@@ -265,10 +265,13 @@ export function toAbc(a, ranges, {chords = true, lyrics = true} = {}) {
         prev = n
       }
       body.push('[V:' + v + ']' + out + (to >= a.totalMeasures ? ' |]' : ' |'))
-      if (lyrics && a.words && v === a.melody) {
+      // One lyric line per verse (stacked, as in the hymnal), or the arranged words.
+      const texts = verses ?? (a.words ? [a.words] : [])
+      if (lyrics && texts.length && v === a.melody) {
         const first = sung.findIndex(n => measureOfArranged(a, n.t) >= from)
         const count = notes.filter(n => !n.rest).length
-        if (first >= 0 && count) body.push('w: ' + a.words.slice(first, first + count).map(w => w || '*').join(' ').replaceAll('- ', '-'))
+        if (first >= 0 && count) for (const words of texts)
+          body.push('w: ' + words.slice(first, first + count).map(w => w || '*').join(' ').replaceAll('- ', '-'))
       }
     }
   }

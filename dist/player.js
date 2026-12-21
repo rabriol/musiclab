@@ -1,12 +1,14 @@
 // Score player: loads JSON scores, renders them with abcjs, plays all voices
 // and drives the sax guide with the voice the student follows.
 import {load, arrange, lines, toAbc, part, INSTRUMENTS, VOICE_NAMES, measureOfArranged, passMeasure,
-  measureNumber, fifths, TICKS, validate} from './score.js?v=200'
+  measureNumber, fifths, TICKS, validate} from './score.js?v=202'
 
-const VERSION = 201
+const VERSION = 202
 export function start(app) {
   const {$, show, state, ranges, prepareAudio, sound, silence, audioStatus, audioError} = app
   let catalog = [], base = null, view = null, concert = null, a = null, events = []
+  // d: the music once, with every verse stacked below it; toDisplay maps a played note to it.
+  let d = null, toDisplay = new Map()
   let index = 0, playing = false, pending = false, ended = false, remaining = 0, audioRequest = 0
   let frame, page = '', groups = new Map(), lyricOwner = []
   let lastUnit, firstTime
@@ -58,6 +60,13 @@ export function start(app) {
     concert = arrange(base, verse)
     a.follow = voice
     events = a.parsed[voice].filter(n => !n.rest)
+    d = arrange({...view, lyrics: []}, 'all')
+    d.verses = view.lyrics?.length ? view.lyrics : null
+    toDisplay = new Map()
+    for (const v of a.voiceOrder) {
+      const once = d.parsed[v], L = once.length
+      a.parsed[v].forEach((n, j) => toDisplay.set(n, once[j % L]))
+    }
     index = at === null ? 0 : Math.max(0, events.findIndex(e => e.t + e.d > at))
     remaining = 0; ended = false; page = ''
     const info = INSTRUMENTS[inst]
@@ -83,36 +92,38 @@ export function start(app) {
   // ---- Drawing ----------------------------------------------------------
   const onlyScore = () => document.body.classList.contains('score-only')
   function visibleLines() {
-    const all = lines(a)
+    const all = lines(d)
     if (onlyScore()) return all
-    const m = measureOfArranged(a, events[index].t)
+    const m = measureOfArranged(d, toDisplay.get(events[index]).t)
     const line = all.find(([f, t]) => m >= f && m < t) ?? all[0]
-    const narrow = $('staff').clientWidth < (a.words ? 740 : 580)
+    const narrow = $('staff').clientWidth < (d.verses ? 740 : 580)
     if (!narrow) return [line]
     const [f, t] = line, half = f + Math.ceil((t - f) / 2)
     return [m < half ? [f, half] : [half, t]]
   }
+  // Verse being sung now (0-based), for the stacked lyrics.
+  const currentVerse = () => (a.firstVerse - 1) + Math.floor(events[index].t / a.length)
   function render() {
     const ranges = visibleLines()
     const key = ranges.map(r => r.join('-')).join(',') + (onlyScore() ? 'f' : '')
     if (key === page) return
     page = key
-    const {abc, map} = toAbc(a, ranges)
+    const {abc, map} = toAbc(d, ranges, {verses: d.verses})
     const width = Math.min(1000, Math.max(420, $('staff').clientWidth)) - 20
     const tunes = ABCJS.renderAbc('staff', abc, {responsive: 'resize', add_classes: true, staffwidth: width,
       formatting: {vocalfont: 'Arial 15'}, paddingtop: 6, paddingbottom: 9, paddingleft: 6, paddingright: 6, foregroundColor: '#eef3f5'})
     // Map rendered note groups to score notes, voice by voice.
     groups = new Map()
-    const perVoice = Object.fromEntries(a.voiceOrder.map(v => [v, []]))
+    const perVoice = Object.fromEntries(d.voiceOrder.map(v => [v, []]))
     for (const line of tunes[0].lines) line.staff?.forEach((st, si) => st.voices.forEach((elements, vi) => {
-      const v = a.staves[si]?.voices[vi]
+      const v = d.staves[si]?.voices[vi]
       if (v) perVoice[v].push(...elements.filter(e => e.el_type === 'note').map(e => e.abselem?.elemset?.[0]))
     }))
-    for (const v of a.voiceOrder) map[v].forEach((note, k) => { if (perVoice[v][k]) groups.set(note, perVoice[v][k]) })
+    for (const v of d.voiceOrder) map[v].forEach((note, k) => { if (perVoice[v][k]) groups.set(note, perVoice[v][k]) })
     alignChords()
     for (const [note, g] of groups) {
       if (note.rest) continue
-      const voice = a.voiceOrder.find(v => a.parsed[v].includes(note))
+      const voice = d.voiceOrder.find(v => d.parsed[v].includes(note))
       const head = g.querySelector('.abcjs-notehead') ?? g
       const b = head.getBBox(), x = b.x + b.width / 2
       const hit = document.createElementNS(g.namespaceURI, 'rect')
@@ -120,10 +131,13 @@ export function start(app) {
       g.prepend(hit)
       g.setAttribute('role', 'button')
       g.setAttribute('tabindex', '0')
-      g.setAttribute('aria-label', (VOICE_NAMES[voice] ?? voice) + ', ' + note.letter + note.acc.replace('#', '♯').replace('b', '♭') + note.oct + ', ' + position(measureOfArranged(a, note.t)).toLowerCase())
+      g.setAttribute('aria-label', (VOICE_NAMES[voice] ?? voice) + ', ' + note.letter + note.acc.replace('#', '♯').replace('b', '♭') + note.oct + ', ' + position(measureOfArranged(d, note.t)).toLowerCase())
       const go = () => {
+        // Stay in the verse being sung: the same spot of the music, in the current pass.
+        const pass = Math.floor(events[index].t / a.length)
         if (voice !== a.follow) { $('voice').value = voice; build(true) }
-        seek(events.findIndex(e => e.t >= note.t))
+        const at = note.t + pass * a.length
+        seek(events.findIndex(e => e.t + e.d > at))
       }
       g.onclick = go
       g.onkeydown = e => { if (['Enter', ' '].includes(e.key)) { e.preventDefault(); go() } }
@@ -154,15 +168,19 @@ export function start(app) {
     staff.querySelectorAll('.current').forEach(e => e.classList.remove('current'))
     staff.querySelectorAll('.sung').forEach(e => e.classList.remove('sung'))
     const note = events[index]
-    const g = groups.get(note)
+    const g = groups.get(toDisplay.get(note))
     g?.classList.add('current')
-    if (a.words) {
-      // The sung syllable belongs to the melody note sounding now.
-      const sung = a.parsed[a.melody].filter(n => !n.rest)
-      let k = sung.findLastIndex(n => n.t <= note.t)
-      while (k > 0 && a.words[k] === '*') k--
-      groups.get(sung[k])?.classList.add('sung')
-    }
+    if (d.verses) {
+      // Light the verse being sung; its syllable belongs to the melody note sounding now.
+      const verse = currentVerse()
+      staff.dataset.verse = verse + 1
+      const words = d.verses[verse]
+      const sung = d.parsed[d.melody].filter(n => !n.rest)
+      const t = toDisplay.get(note).t
+      let k = sung.findLastIndex(n => n.t <= t)
+      while (k > 0 && (words[k] === '*' || !words[k])) k--
+      groups.get(sung[k])?.querySelector('.abcjs-lyric tspan:nth-child(' + (verse + 1) + ')')?.classList.add('sung')
+    } else delete staff.dataset.verse
     if (onlyScore() && g && playing) {
       const box = g.getBoundingClientRect()
       if (box.top < 80 || box.bottom > innerHeight - 40) g.scrollIntoView({block: 'center', behavior: 'smooth'})

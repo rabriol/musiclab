@@ -75,7 +75,7 @@ main.wrap{display:grid;grid-template-columns:1.42fr 1fr;gap:20px;margin:28px aut
 .music{display:flex;gap:7px;min-width:0}
 #verse{background:#203831;color:var(--mint);border:1px solid #396054;border-radius:9px;padding:7px;font:bold 14px Arial}
 #staff .abcjs-lyric{fill:#e3e8eb}
-#staff .sung .abcjs-lyric{fill:var(--mint);font-weight:700}
+#staff .abcjs-lyric tspan.sung{fill:var(--mint);font-weight:700}
 @media(max-width:1120px){.transport{grid-template-columns:1fr auto auto}.music #song{font-size:14px}}
 @media(max-width:900px){.transport{grid-template-columns:1fr auto}.music{grid-column:1/-1}.music #song{flex:1}#verse{font-size:13px;padding:5px}}
 #staff .abcjs-note{pointer-events:bounding-box}
@@ -136,3 +136,15 @@ main.wrap{display:grid;grid-template-columns:1.42fr 1fr;gap:20px;margin:28px aut
 #i3-lines{border-block:1px solid var(--line);padding:12px 0;display:grid;gap:10px;margin:8px 0 14px}
 .i3-row{display:grid;grid-template-columns:130px 1fr;gap:10px;font-size:15px}.i3-row b{color:#d7dfe3}.i3-row span{color:#c3cbd0;line-height:1.4}
 .i3-tip{background:#1a2a29;color:#d2e6e1;padding:13px 15px;border-radius:12px;font-size:14px;line-height:1.5}
+
+/* Stacked verses: the verse being sung is bright, the others are dimmed */
+#staff[data-verse] .abcjs-lyric tspan{fill:#7d878d}
+#staff[data-verse="1"] .abcjs-lyric tspan:nth-child(1){fill:#eef3f5}
+#staff[data-verse="2"] .abcjs-lyric tspan:nth-child(2){fill:#eef3f5}
+#staff[data-verse="3"] .abcjs-lyric tspan:nth-child(3){fill:#eef3f5}
+#staff[data-verse="4"] .abcjs-lyric tspan:nth-child(4){fill:#eef3f5}
+#staff[data-verse="5"] .abcjs-lyric tspan:nth-child(5){fill:#eef3f5}
+#staff[data-verse="6"] .abcjs-lyric tspan:nth-child(6){fill:#eef3f5}
+#staff[data-verse="7"] .abcjs-lyric tspan:nth-child(7){fill:#eef3f5}
+#staff[data-verse="8"] .abcjs-lyric tspan:nth-child(8){fill:#eef3f5}
+#staff[data-verse] .abcjs-lyric tspan.sung{fill:var(--mint)}
