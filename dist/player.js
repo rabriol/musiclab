@@ -3,7 +3,7 @@
 import {load, arrange, lines, toAbc, part, INSTRUMENTS, VOICE_NAMES, measureOfArranged, passMeasure,
   measureNumber, fifths, TICKS, validate} from './score.js?v=203'
 
-const VERSION = 203
+const VERSION = 204
 export function start(app) {
   const {$, show, state, ranges, prepareAudio, sound, silence, audioStatus, audioError} = app
   let catalog = [], base = null, view = null, concert = null, a = null, events = []
@@ -277,8 +277,9 @@ export function start(app) {
     firstTime = audio.currentTime + .05
     const note = events[index]
     const from = note.t + (remaining ? note.d - remaining : 0)
-    const voices = concert.voiceOrder
-    const level = voices.length > 1 ? .5 : 1
+    // Only the followed voice sounds, at its real pitch.
+    const voices = [a.follow]
+    const level = 1
     for (const v of voices) for (const n of concert.parsed[v]) {
       if (n.rest || n.t + n.d <= from) continue
       // Tied notes sound as one.
@@ -286,7 +287,7 @@ export function start(app) {
       let d = n.d, k = concert.parsed[v].indexOf(n)
       while (concert.parsed[v][k]?.tie && concert.parsed[v][k + 1]) d += concert.parsed[v][++k].d
       const start = Math.max(n.t, from)
-      sound(n.midi, firstTime + (start - from) * lastUnit, (n.t + d - start) * lastUnit, v === a.follow ? level * 1.25 : level * .8)
+      sound(n.midi, firstTime + (start - from) * lastUnit, (n.t + d - start) * lastUnit, level)
     }
     ends.length = events.length
     for (let j = index; j < events.length; j++) ends[j] = firstTime + (events[j].t + events[j].d - from) * lastUnit
@@ -302,6 +303,7 @@ export function start(app) {
     else { display(); controls() }
   }
   app.leaveHooks.pause = pause
+  app.leaveHooks.sounding = () => state.scoring && events[index] ? (events[index].concert ?? events[index].midi) : null
 
   // ---- Controls ---------------------------------------------------------
   $('play').onclick = () => playing || pending ? pause() : play()

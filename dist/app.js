@@ -58,7 +58,7 @@ function show(){
 function random(){let [a,b]=ranges[range],old=n;do n=a+Math.floor(Math.random()*(b-a+1));while(n===old);done=false;show()}
 function mode(q){hooks.leave();quiz=q;done=false;$('explore').className=q?'':'active';$('train').className=q?'active':'';q?random():show()}
 $('explore').onclick=()=>mode(false);$('train').onclick=()=>mode(true)
-const hooks={leave(){},pause(){}}
+const hooks={leave(){},pause(){},sounding(){return null}}
 let audio,wave,scoring=false,audioRequest=0
 const voices=new Set()
 function audioStatus(message=''){
@@ -102,12 +102,13 @@ function audioError(error){
 }
 $('listen').onclick=async()=>{
  hooks.pause()
- const request=audioRequest,midi=n
+ // In Partituras the note sounds at the real pitch of the followed voice; in the guide, as the sax sounds.
+ const request=audioRequest,midi=hooks.sounding()??n-9
  audioStatus()
  try{
   await prepareAudio()
   if(request!==audioRequest)return
-  sound(midi-9,audio.currentTime+.04,1.4)
+  sound(midi,audio.currentTime+.04,1.4)
  }catch(error){if(request===audioRequest)audioError(error)}
 }
 function sound(midi,t,seconds,level=1){
@@ -127,4 +128,4 @@ function sound(midi,t,seconds,level=1){
 show()
 import('./model.js').then(m=>{highlight=m.highlight;focusKey=m.focusKey;show()}).catch(e=>{console.error(e);$('model').innerHTML='<p style="padding:90px 25px">Ative o WebGL no navegador para ver o sax 3D. O guia de dedos continua disponível.</p>'})
 
-import('./player.js?v=203').then(p=>p.start({$,show,spelling:useFlats=>{flats=useFlats},state:{get n(){return n},set n(v){n=v},get range(){return range},set range(v){range=v},get flats(){return flats},set flats(v){flats=v},get scoring(){return scoring},set scoring(v){scoring=v},get quiz(){return quiz},set quiz(v){quiz=v},get done(){return done},set done(v){done=v}},ranges,name,oct,prepareAudio,sound,silence,audioStatus,audioError,audio:()=>audio,leaveHooks:hooks})).catch(e=>console.error('SaxLab: player',e))
+import('./player.js?v=204').then(p=>p.start({$,show,spelling:useFlats=>{flats=useFlats},state:{get n(){return n},set n(v){n=v},get range(){return range},set range(v){range=v},get flats(){return flats},set flats(v){flats=v},get scoring(){return scoring},set scoring(v){scoring=v},get quiz(){return quiz},set quiz(v){quiz=v},get done(){return done},set done(v){done=v}},ranges,name,oct,prepareAudio,sound,silence,audioStatus,audioError,audio:()=>audio,leaveHooks:hooks})).catch(e=>console.error('SaxLab: player',e))
