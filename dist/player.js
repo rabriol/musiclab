@@ -176,10 +176,6 @@ export function start(app) {
       while (k > 0 && (words[k] === '*' || !words[k])) k--
       groups.get(sung[k])?.querySelector('.abcjs-lyric tspan:nth-child(' + (verse + 1) + ')')?.classList.add('sung')
     } else delete staff.dataset.verse
-    if (g && playing) {
-      const box = g.getBoundingClientRect()
-      if (box.top < 80 || box.bottom > innerHeight - 40) g.scrollIntoView({block: 'center', behavior: 'smooth'})
-    }
   }
   // Violin, clarinet and trumpet in 3D are loaded only when chosen.
   let i3 = null
