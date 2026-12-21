@@ -1,9 +1,9 @@
 // Score player: loads JSON scores, renders them with abcjs, plays all voices
 // and drives the sax guide with the voice the student follows.
 import {load, arrange, lines, toAbc, part, INSTRUMENTS, VOICE_NAMES, measureOfArranged, passMeasure,
-  measureNumber, fifths, TICKS, validate} from './score.js?v=202'
+  measureNumber, fifths, TICKS, validate} from './score.js?v=203'
 
-const VERSION = 202
+const VERSION = 203
 export function start(app) {
   const {$, show, state, ranges, prepareAudio, sound, silence, audioStatus, audioError} = app
   let catalog = [], base = null, view = null, concert = null, a = null, events = []
@@ -91,15 +91,10 @@ export function start(app) {
 
   // ---- Drawing ----------------------------------------------------------
   const onlyScore = () => document.body.classList.contains('score-only')
+  // The whole score is always shown; narrow screens get two measures per line.
   function visibleLines() {
-    const all = lines(d)
-    if (onlyScore()) return all
-    const m = measureOfArranged(d, toDisplay.get(events[index]).t)
-    const line = all.find(([f, t]) => m >= f && m < t) ?? all[0]
     const narrow = $('staff').clientWidth < (d.verses ? 740 : 580)
-    if (!narrow) return [line]
-    const [f, t] = line, half = f + Math.ceil((t - f) / 2)
-    return [m < half ? [f, half] : [half, t]]
+    return lines(d, narrow ? 2 : 4)
   }
   // Verse being sung now (0-based), for the stacked lyrics.
   const currentVerse = () => (a.firstVerse - 1) + Math.floor(events[index].t / a.length)
@@ -181,7 +176,7 @@ export function start(app) {
       while (k > 0 && (words[k] === '*' || !words[k])) k--
       groups.get(sung[k])?.querySelector('.abcjs-lyric tspan:nth-child(' + (verse + 1) + ')')?.classList.add('sung')
     } else delete staff.dataset.verse
-    if (onlyScore() && g && playing) {
+    if (g && playing) {
       const box = g.getBoundingClientRect()
       if (box.top < 80 || box.bottom > innerHeight - 40) g.scrollIntoView({block: 'center', behavior: 'smooth'})
     }

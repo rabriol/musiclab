@@ -148,3 +148,4 @@ main.wrap{display:grid;grid-template-columns:1.42fr 1fr;gap:20px;margin:28px aut
 #staff[data-verse="7"] .abcjs-lyric tspan:nth-child(7){fill:#eef3f5}
 #staff[data-verse="8"] .abcjs-lyric tspan:nth-child(8){fill:#eef3f5}
 #staff[data-verse] .abcjs-lyric tspan.sung{fill:var(--mint)}
+#inst-info[hidden]{display:none}
