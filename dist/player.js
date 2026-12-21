@@ -1,9 +1,9 @@
 // Score player: loads JSON scores, renders them with abcjs, plays all voices
 // and drives the sax guide with the voice the student follows.
 import {load, arrange, lines, toAbc, part, INSTRUMENTS, VOICE_NAMES, measureOfArranged, passMeasure,
-  measureNumber, fifths, TICKS, validate} from './score.js?v=203'
+  measureNumber, fifths, TICKS, validate} from './score.js?v=205'
 
-const VERSION = 204
+const VERSION = 205
 export function start(app) {
   const {$, show, state, ranges, prepareAudio, sound, silence, audioStatus, audioError} = app
   let catalog = [], base = null, view = null, concert = null, a = null, events = []
@@ -70,7 +70,11 @@ export function start(app) {
     index = at === null ? 0 : Math.max(0, events.findIndex(e => e.t + e.d > at))
     remaining = 0; ended = false; page = ''
     const info = INSTRUMENTS[inst]
-    const has3d = ['violino', 'clarinete', 'trompete'].includes(inst)
+    const has3d = ['violino', 'viola', 'violoncelo', 'clarinete', 'trompete', 'flauta'].includes(inst)
+    // The tenor sax has the same keys and written fingerings as the alto: it uses the sax panel.
+    const label = document.querySelector('#viewer > .instrument')
+    label.querySelector('span').textContent = inst === 'saxtenor' ? 'Sax tenor' : 'Sax alto'
+    label.querySelector('small').textContent = inst === 'saxtenor' ? 'Si♭ · mesmas chaves do alto' : 'Mi♭ · Série 480'
     document.body.classList.toggle('no-sax', inst !== 'hinario' && !info.sax && !has3d)
     document.body.classList.toggle('inst3d', has3d)
     $('other3d').hidden = !has3d
@@ -377,6 +381,8 @@ export function start(app) {
     if (state.n < 58 || state.n > 89) state.n = 67
     document.body.classList.remove('reading', 'score-only', 'no-sax', 'inst3d')
     $('other3d').hidden = $('inst-info').hidden = true
+    document.querySelector('#viewer > .instrument span').textContent = 'Sax alto'
+    document.querySelector('#viewer > .instrument small').textContent = 'Mi♭ · Série 480'
     $('only-score').setAttribute('aria-pressed', 'false')
     $('only-score').textContent = 'Só partitura'
     $('scores').className = ''

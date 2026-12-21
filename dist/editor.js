@@ -1,6 +1,6 @@
 // Score editor: create and edit scores, then save them as JSON files in dist/scores.
 import {load, toJson, retime, validate, spellMidi, parsePitch, pitchText, arrange, lines, toAbc,
-  measureOf, measureNumber, keyAccidentals, KEYS, VOICE_NAMES, TICKS} from './score.js?v=203'
+  measureOf, measureNumber, keyAccidentals, KEYS, VOICE_NAMES, TICKS} from './score.js?v=205'
 
 const LAYOUTS = {
   melodia: {name: 'Melodia (uma pauta)', staves: [{clef: 'treble', voices: ['S']}]},

@@ -101,7 +101,7 @@ export function validate(s) {
 export const INSTRUMENTS = {
   hinario:   {name:'Como no hinário', interval:[0,0]},
   saxalto:   {name:'Sax alto em Mi♭', interval:[5,9], clef:'treble', range:[58,89], sax:true},
-  saxtenor:  {name:'Sax tenor em Si♭', interval:[8,14], clef:'treble', range:[58,89]},
+  saxtenor:  {name:'Sax tenor em Si♭', interval:[8,14], clef:'treble', range:[58,89], sax:true},
   clarinete: {name:'Clarinete em Si♭', interval:[1,2], clef:'treble', range:[52,91]},
   trompete:  {name:'Trompete em Si♭', interval:[1,2], clef:'treble', range:[54,82]},
   flauta:    {name:'Flauta', interval:[0,0], clef:'treble', range:[60,96]},

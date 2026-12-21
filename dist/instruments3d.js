@@ -33,7 +33,13 @@ const CL_KEYS = {
 const TP = {54:[1,2,3],55:[1,3],56:[2,3],57:[1,2],58:[1],59:[2],60:[],61:[1,2,3],62:[1,3],63:[2,3],64:[1,2],65:[1],66:[2],
   67:[],68:[2,3],69:[1,2],70:[1],71:[2],72:[],73:[1,2],74:[1],75:[2],76:[],77:[1],78:[2],79:[],80:[2,3],81:[1,2],82:[1],83:[2],84:[]}
 // Violin, first position: open strings G3, D4, A4, E5.
-const STRINGS = [['G', 'Sol', 55], ['D', 'Ré', 62], ['A', 'Lá', 69], ['E', 'Mi', 76]]
+const STRING_SETS = {
+  violino: [['G', 'Sol', 55], ['D', 'Ré', 62], ['A', 'Lá', 69], ['E', 'Mi', 76]],
+  viola: [['C', 'Dó', 48], ['G', 'Sol', 55], ['D', 'Ré', 62], ['A', 'Lá', 69]],
+  violoncelo: [['C', 'Dó', 36], ['G', 'Sol', 43], ['D', 'Ré', 50], ['A', 'Lá', 57]]
+}
+let STRINGS = STRING_SETS.violino
+const BOWED = ['violino', 'viola', 'violoncelo']
 function violin(m) {
   for (let i = 3; i >= 0; i--) {
     const [, , open] = STRINGS[i]
@@ -42,12 +48,35 @@ function violin(m) {
   return null
 }
 const FINGER = ['Corda solta', '1 (baixo)', '1', '2 (baixo)', '2 (alto)', '3', '3 (alto)', '4']
+// Cello first position: the hand spans a minor third; extensions reach the rest.
+const FINGER_CELLO = ['Corda solta', '1 (extensão para trás)', '1', '2', '3', '4', '4 (extensão)']
+// Flute (Boehm, closed G#), concert pitch. Basic fingerings from the Woodwind Fingering Guide
+// (wfg.woodwind.org, flute basic chart). T is the thumb B key.
+const FL_LOW = {60: ['T','L1','L2','L3','R1','R2','R3','C'], 61: ['T','L1','L2','L3','R1','R2','R3','C#'],
+  62: ['T','L1','L2','L3','R1','R2','R3'], 63: ['T','L1','L2','L3','R1','R2','R3','Eb'], 64: ['T','L1','L2','L3','R1','R2','Eb'],
+  65: ['T','L1','L2','L3','R1','Eb'], 66: ['T','L1','L2','L3','R3','Eb'], 67: ['T','L1','L2','L3','Eb'], 68: ['T','L1','L2','L3','G#','Eb'],
+  69: ['T','L1','L2','Eb'], 70: ['T','L1','R1','Eb'], 71: ['T','L1','Eb'], 72: ['L1','Eb'], 73: ['Eb']}
+const FL_HIGH = {74: ['T','L2','L3','R1','R2','R3'], 75: ['T','L2','L3','R1','R2','R3','Eb'],
+  86: ['T','L2','L3','Eb'], 87: ['T','L1','L2','L3','G#','R1','R2','R3','Eb'], 88: ['T','L1','L2','R1','R2','Eb'], 89: ['T','L1','L3','R1','Eb'],
+  90: ['T','L1','L3','R3','Eb'], 91: ['L1','L2','L3','Eb'], 92: ['L2','L3','G#','Eb'], 93: ['T','L2','R1','Eb']}
+function flute(m) {
+  if (FL_LOW[m]) return FL_LOW[m]
+  if (FL_HIGH[m]) return FL_HIGH[m]
+  if (m >= 76 && m <= 85) return FL_LOW[m - 12] // second octave E5–C#6: same as the first, overblown
+  return null
+}
+const FL_KEYS = {
+  T: ['P', 'Chave do polegar (Si)', 'Polegar esquerdo'], L1: ['1', 'Chave 1', 'Indicador esquerdo'], L2: ['2', 'Chave 2', 'Médio esquerdo'],
+  L3: ['3', 'Chave 3', 'Anelar esquerdo'], 'G#': ['Sol♯', 'Chave do Sol♯', 'Mínimo esquerdo'], R1: ['4', 'Chave 4', 'Indicador direito'],
+  R2: ['5', 'Chave 5', 'Médio direito'], R3: ['6', 'Chave 6', 'Anelar direito'], Eb: ['Mi♭', 'Chave do Mi♭', 'Mínimo direito'],
+  'C#': ['Dó♯', 'Rolete do Dó♯ (pé)', 'Mínimo direito'], C: ['Dó', 'Rolete do Dó (pé)', 'Mínimo direito']
+}
 
 // ---- Scene -----------------------------------------------------------------
 let el, scene, cam, renderer, group, anchors = {}, current = [], marks = [], hidden = false
 let yaw, pitch, zoom = 1, kind = null, extras = [], offset = 0, pivot
-const VIEW = {violino: [-.32, .12], clarinete: [-.55, .06], trompete: [-.38, .32]}
-const TILT = {violino: -.1, clarinete: -.22, trompete: 0}
+const VIEW = {violino: [-.32, .12], viola: [-.32, .12], violoncelo: [-.34, .1], clarinete: [-.55, .06], trompete: [-.38, .32], flauta: [-.25, .5]}
+const TILT = {violino: -.1, viola: -.1, violoncelo: -.06, clarinete: -.22, trompete: 0, flauta: -.36}
 const M = {}
 function materials() {
   const std = (o) => new T.MeshStandardMaterial(o)
@@ -111,12 +140,15 @@ export function setInstrument(id) {
   kind = id
   if (group) pivot.remove(group)
   anchors = {}; extras = []
-  group = {violino: buildViolin, clarinete: buildClarinet, trompete: buildTrumpet}[id]()
+  if (BOWED.includes(id)) STRINGS = STRING_SETS[id]
+  group = {violino: () => buildViolin(), viola: () => buildViolin({viola: true}), violoncelo: () => buildViolin({cello: true}),
+    clarinete: buildClarinet, trompete: buildTrumpet, flauta: buildFlute}[id]()
   group.traverse(o => { if (o.isMesh && o.name.startsWith('touch_')) anchors[o.name.slice(6)] = {o, m: o.material} })
   pivot.add(group)
   ;[yaw, pitch] = VIEW[id]; zoom = 1; offset = 0
-  el.querySelector('.i3-name').textContent = {violino: 'Violino', clarinete: 'Clarinete', trompete: 'Trompete'}[id]
-  el.querySelector('.i3-sub').textContent = {violino: '4/4 · cordas Sol, Ré, Lá, Mi', clarinete: 'Si♭ · sistema Boehm', trompete: 'Si♭ · três pistões'}[id]
+  el.querySelector('.i3-name').textContent = {violino: 'Violino', viola: 'Viola de arco', violoncelo: 'Violoncelo', clarinete: 'Clarinete', trompete: 'Trompete', flauta: 'Flauta'}[id]
+  el.querySelector('.i3-sub').textContent = {violino: '4/4 · cordas Sol, Ré, Lá, Mi', viola: 'Clave de dó · cordas Dó, Sol, Ré, Lá',
+    violoncelo: 'Clave de fá · cordas Dó, Sol, Ré, Lá', clarinete: 'Si♭ · sistema Boehm', trompete: 'Si♭ · três pistões', flauta: 'Em dó · sistema Boehm'}[id]
   highlight([])
 }
 
@@ -301,6 +333,48 @@ function buildClarinet() {
   return g
 }
 
+// ---- Flute -------------------------------------------------------------------
+function buildFlute() {
+  const g = new T.Group(), R = .33
+  const tube = (x0, x1, r) => cylinder(V(x0, 0), V(x1, 0), r, M.silver, 40)
+  g.add(tube(-13.2, -6.4, .35), tube(-6.4, 6.6, R), tube(6.6, 11.8, .32))
+  for (const x of [-6.4, 6.6, 11.8]) g.add(ring(V(x, 0, 0), V(1, 0, 0), .37, .04, M.silver))
+  const crown = lathe([[0, 0], [.38, 0], [.4, .25], [.3, .45], [0, .5]], M.silver, 40); crown.rotation.z = Math.PI / 2; crown.position.x = -13.2
+  g.add(crown)
+  // Lip plate and embouchure hole, turned toward the player (+z, slightly up)
+  const plate = mesh(new T.SphereGeometry(.62, 32, 12), M.silver); plate.scale.set(1.1, .8, .14); plate.position.set(-11.2, .12, .34); plate.rotation.x = -.35
+  g.add(plate)
+  const hole = mesh(new T.SphereGeometry(.26, 24, 10), M.dark); hole.scale.set(1.25, .8, .1); hole.position.set(-11.2, .14, .43); hole.rotation.x = -.35
+  g.add(hole)
+  const n = a => V(0, Math.sin(a), Math.cos(a)) // direction around the tube: 0 = front, π/2 = top
+  const cup = (x, a, name, r = .3) => {
+    const d = n(a), c = d.clone().multiplyScalar(R + .1).setX(x)
+    g.add(disk(c, d, r, .12, M.silver, name ? 'touch_' + name : undefined))
+    g.add(ring(c.clone().add(d.clone().multiplyScalar(.06)), d, r - .04, .025, M.silver))
+  }
+  const lever = (x, a, name, w = .5, h = .18) => {
+    const d = n(a), c = d.clone().multiplyScalar(R + .2).setX(x)
+    const k = mesh(new T.BoxGeometry(w, h, .08), M.silver, name ? 'touch_' + name : undefined)
+    k.position.copy(c); k.lookAt(c.clone().add(d)); g.add(k)
+  }
+  // Left hand
+  lever(-3.6, Math.PI, 'T', .55, .22)
+  cup(-4.1, .15, 'L1'); cup(-3.2, .25); cup(-2.3, .15, 'L2'); cup(-1.4, .15, 'L3')
+  cup(-.5, .5); lever(-.45, 1.1, 'G#', .45, .16)
+  // Trill keys, right hand, foot joint
+  cup(.45, .55, null, .22); cup(1.2, .55, null, .22)
+  cup(2.2, .15, 'R1'); cup(3.15, .15, 'R2'); cup(4.1, .15, 'R3')
+  cup(5.05, .5); lever(5.55, 1.1, 'Eb', .5, .16)
+  cup(7.7, .45); cup(8.9, .3); lever(8.0, 1.05, 'C#', .45, .16); lever(9.0, 1.05, 'C', .45, .16)
+  // Axles along the keys
+  for (const [x0, x1] of [[-4.6, -.1], [.1, 5.8], [7.3, 9.4]]) {
+    const d = n(.95).multiplyScalar(R + .14)
+    g.add(cylinder(d.clone().setX(x0), d.clone().setX(x1), .045, M.silver, 10))
+  }
+  g.scale.setScalar(1.12)
+  return g
+}
+
 // ---- Violin ------------------------------------------------------------------
 function violinShape(k = 1) {
   // Right half, bottom to top: lower bout, C-bout between the two corners, upper bout.
@@ -361,12 +435,13 @@ function archedPlate(arch, cy, z0, mat) {
   return mesh(geo, mat)
 }
 let violinStrings = []
-function buildViolin() {
+function buildViolin({viola = false, cello = false} = {}) {
   const g = new T.Group()
   const cy = -4.4 // body center
+  const ribs = cello ? 2.6 : viola ? 1.15 : 1.0
   // Ribs and back, then an arched top: plates stacked a little smaller each step.
-  const body = mesh(new T.ExtrudeGeometry(violinShape(), {depth: 1.0, bevelEnabled: true, bevelThickness: .12, bevelSize: .08, bevelSegments: 4, curveSegments: 90}), M.wood)
-  body.position.set(0, cy, -.5)
+  const body = mesh(new T.ExtrudeGeometry(violinShape(), {depth: ribs, bevelEnabled: true, bevelThickness: .12, bevelSize: .08, bevelSegments: 4, curveSegments: 90}), M.wood)
+  body.position.set(0, cy, .5 - ribs)
   g.add(body)
   // Arched top: a grid inside the outline, raised like a real violin top.
   const arch = archFunction()
@@ -419,13 +494,18 @@ function buildViolin() {
   const tp = mesh(new T.ExtrudeGeometry(tail, {depth: .18, bevelEnabled: true, bevelThickness: .06, bevelSize: .06}), M.ebony)
   tp.position.set(0, cy - 6.0, .7 + arch(0, -4.5))
   g.add(tp)
-  const chin = mesh(new T.SphereGeometry(1.2, 40, 16), M.ebony); chin.scale.set(1.05, .62, .16); chin.position.set(-1.45, cy - 5.95, .66 + arch(-1.45, -5.95)); g.add(chin)
+  if (!cello) {
+    const chin = mesh(new T.SphereGeometry(1.2, 40, 16), M.ebony); chin.scale.set(1.05, .62, .16); chin.position.set(-1.45, cy - 5.95, .66 + arch(-1.45, -5.95)); g.add(chin)
+  } else {
+    // Endpin that rests on the floor
+    g.add(cylinder(V(0, cy - 6.9, -.8), V(0, cy - 7.9, -.8), .2, M.wood, 20), cylinder(V(0, cy - 7.9, -.8), V(0, cy - 9.6, -.8), .07, M.steel, 12))
+  }
   violinStrings = []
   const zNut = .72 + .22 + .1, zBridge = .6 + arch(0, bridgeY - cy) + bridgeH + .02
   STRINGS.forEach(([, , ], i) => {
     const xb = -.54 + i * .36, xn = -.3 + i * .2
     const start = V(-.36 + i * .24, cy - 2.85, .92 + arch(0, -2.85)), b = V(xb, bridgeY, zBridge), n = V(xn, nutY, zNut), end = V(xn * .6, nutY + .6, .5)
-    const mat = i === 3 ? M.steel : M.gut
+    const mat = cello ? M.steel : i === 3 && !viola ? M.steel : M.gut
     for (const [p, q] of [[start, b], [b, n], [n, end]]) {
       const s = cylinder(p, q, i === 0 ? .03 : .022, mat, 8)
       if (p === b) s.name = 'touch_string' + i
@@ -433,7 +513,8 @@ function buildViolin() {
     }
     violinStrings.push({b, n})
   })
-  g.position.y = -.2
+  g.position.y = cello ? .9 : -.2
+  if (cello) g.scale.setScalar(.92)
   return g
 }
 function violinPoint(i, step) {
@@ -468,23 +549,39 @@ export function showNote(midi) {
       lines: [['Mão esquerda', left.map(k => CL_KEYS[k][1]).join(', ') || 'Livre'], ['Mão direita', right.map(k => CL_KEYS[k][1]).join(', ') || 'Livre']],
       tip: keys.includes('R') ? 'A chave de registro sobe a nota uma décima segunda: a digitação é a mesma do registro grave.' : 'Cubra bem os orifícios com a polpa dos dedos.'}
   }
-  if (kind === 'violino') {
+  if (kind === 'flauta') {
+    const keys = flute(midi)
+    if (!keys) { highlight([]); return {title: 'Fora da tabela', lines: [], tip: 'A tabela básica vai do Dó4 ao Lá6.'} }
+    const labels = {}
+    for (const k of keys) labels[k] = [FL_KEYS[k][0], !/^[LR][123]$/.test(k), 1]
+    highlight(keys, labels)
+    const left = keys.filter(k => ['T', 'L1', 'L2', 'L3', 'G#'].includes(k)), right = keys.filter(k => !left.includes(k))
+    return {title: midi < 74 ? 'Primeira oitava' : midi < 86 ? 'Segunda oitava' : 'Terceira oitava',
+      lines: [['Mão esquerda', left.map(k => FL_KEYS[k][1]).join(', ') || 'Livre'], ['Mão direita', right.map(k => FL_KEYS[k][1]).join(', ') || 'Livre']],
+      tip: midi < 74 ? 'Sopre com o ar morno e lento. A chave do Mi♭ fica apertada em quase todas as notas.'
+        : midi < 86 ? 'Mesma digitação da primeira oitava: dirija o ar um pouco mais para frente e mais rápido.' : 'Notas agudas: lábios mais fechados e ar mais rápido.'}
+  }
+  if (BOWED.includes(kind)) {
     const pos = violin(midi)
-    if (!pos) { highlight([]); return {title: 'Fora da tabela', lines: [], tip: 'O violino começa no Sol3, a corda solta mais grave.'} }
+    const lowest = {violino: 'Sol3', viola: 'Dó3', violoncelo: 'Dó2'}[kind]
+    if (!pos) { highlight([]); return {title: 'Fora da tabela', lines: [], tip: 'A corda solta mais grave é ' + lowest + '.'} }
     const {string, step} = pos
     // Put a marker on the fingering point.
     const marker = mesh(new T.SphereGeometry(.2, 20, 12), M.mint, 'touch_finger')
     marker.position.copy(step ? violinPoint(string, step) : violinStrings[string].b.clone().lerp(violinStrings[string].n, .55).add(V(0, 0, .05)))
     group.add(marker)
     anchors.finger = {o: marker, m: M.mint}
-    const finger = step <= 7 ? FINGER[step].split(' ')[0] : '↑'
+    const names = kind === 'violoncelo' ? FINGER_CELLO : FINGER, top = names.length - 1
+    const finger = step <= top ? names[step].split(' ')[0] : '↑'
     const ids = ['finger', 'string' + string]
     const labels = {finger: [step ? finger : 'Solta', false, string < 2 ? -1 : 1], ['string' + string]: [STRINGS[string][1], true, string < 2 ? 1 : -1]}
     highlight(ids, labels)
     extras.push(marker)
-    return {title: 'Corda ' + STRINGS[string][1] + (step ? ' · dedo ' + (step <= 7 ? FINGER[step] : 'em posição alta') : ' solta'),
-      lines: [['Corda', STRINGS[string][1] + ' (' + STRINGS[string][0] + ')'], ['Mão esquerda', step === 0 ? 'Nenhum dedo' : step <= 7 ? 'Dedo ' + FINGER[step] : 'Terceira posição ou acima']],
-      tip: step > 7 ? 'Essa nota pede uma posição mais alta no espelho.' : 'Primeira posição. Dedo baixo fica mais perto da voluta; alto, mais perto do cavalete.'}
+    return {title: 'Corda ' + STRINGS[string][1] + (step ? ' · dedo ' + (step <= top ? names[step] : 'em posição alta') : ' solta'),
+      lines: [['Corda', STRINGS[string][1] + ' (' + STRINGS[string][0] + ')'], ['Mão esquerda', step === 0 ? 'Nenhum dedo' : step <= top ? 'Dedo ' + names[step] : 'Posição mais alta']],
+      tip: step > top ? 'Essa nota pede uma posição mais alta no espelho.'
+        : kind === 'violoncelo' ? 'Primeira posição. Os dedos ficam a um semitom um do outro; na extensão, o 1 recua ou o 4 avança.'
+        : 'Primeira posição. Dedo baixo fica mais perto da voluta; alto, mais perto do cavalete.'}
   }
   return null
 }
