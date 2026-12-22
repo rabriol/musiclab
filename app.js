@@ -48,7 +48,7 @@ function show(){
  let k=i+1+j*4,on=k===4?/[GCBb]/.test(f.replace('bis','')):k===8?/[ce]/.test(f):f.includes(k)||k===5&&f.includes('s')&&!f.includes('bis')
  return '<div class="finger '+(on?'on':'')+'" aria-label="'+d+(on?' pressionado':' livre')+'"><b>'+k+'</b>'+(k===5&&m>=88?'Ind. lateral':d)+'</div>'}).join('')+'</div>').join('')
  $('oct').className=f.includes('O')?'on':'';$('oct').textContent=f.includes('O')?'Use o polegar esquerdo':'Solta'
- $('tip').innerHTML=icon('M9 18h6M10 21h4M9 15c0-3-4-3-4-8a7 7 0 0 1 14 0c0 5-4 5-4 8z')+(quiz&&!done?'Observe os dedos em verde e a chave de oitava. Escolha a nota correspondente.':hint)
+ $('tip').innerHTML=icon('M9 18h6M10 21h4M9 15c0-3-4-3-4-8a7 7 0 0 1 14 0c0 5-4 5-4 8z')+(quiz&&!done?'Observe os dedos em destaque e a chave de oitava. Escolha a nota correspondente.':hint)
  $('tabs').replaceChildren();$('keys').replaceChildren();$('feedback').textContent=''
  $('choose').textContent=quiz?'Escolha sua resposta':'Selecione uma nota'
  ;['Graves','Médias','Agudas'].forEach((t,i)=>{let b=document.createElement('button');b.textContent=t;b.className=range===i?'active':'';b.onclick=()=>{range=i;if(quiz)random();else{n=ranges[i][0];show()}};$('tabs').append(b)})
@@ -145,4 +145,8 @@ function sound(midi,t,seconds,level=1){
 show()
 import('./model.js').then(m=>{highlight=m.highlight;focusKey=m.focusKey;show()}).catch(e=>{console.error(e);$('model').innerHTML='<p style="padding:90px 25px">Ative o WebGL no navegador para ver o sax 3D. O guia de dedos continua disponível.</p>'})
 
-import('./player.js?v=212').then(p=>p.start({$,show,spelling:useFlats=>{flats=useFlats},state:{get n(){return n},set n(v){n=v},get range(){return range},set range(v){range=v},get flats(){return flats},set flats(v){flats=v},get scoring(){return scoring},set scoring(v){scoring=v},get quiz(){return quiz},set quiz(v){quiz=v},get done(){return done},set done(v){done=v}},ranges,name,oct,prepareAudio,sound,silence,cancelAudition:()=>{audioRequest++},clearGuide:()=>{$('listen').disabled=true;highlight([]);$('hands').replaceChildren();$('extras').replaceChildren();$('note').textContent='—';$('alias').textContent='';$('oct').textContent='—';$('tip').textContent='Nenhuma nota nesta voz.'},audioStatus,audioError,audio:()=>audio,leaveHooks:hooks})).catch(e=>console.error('MusicLab: player',e))
+import('./player.js?v=302').then(p=>p.start({$,show,spelling:useFlats=>{flats=useFlats},state:{get n(){return n},set n(v){n=v},get range(){return range},set range(v){range=v},get flats(){return flats},set flats(v){flats=v},get scoring(){return scoring},set scoring(v){scoring=v},get quiz(){return quiz},set quiz(v){quiz=v},get done(){return done},set done(v){done=v}},ranges,name,oct,prepareAudio,sound,silence,cancelAudition:()=>{audioRequest++},clearGuide:()=>{$('listen').disabled=true;highlight([]);$('hands').replaceChildren();$('extras').replaceChildren();$('note').textContent='—';$('alias').textContent='';$('oct').textContent='—';$('tip').textContent='Nenhuma nota nesta voz.'},audioStatus,audioError,audio:()=>audio,leaveHooks:hooks})).catch(e=>console.error('MusicLab: player',e))
+
+// Close the "more options" menu when tapping outside it or pressing Escape.
+document.addEventListener('click',e=>{for(const d of document.querySelectorAll('details.more[open]'))if(!d.contains(e.target))d.open=false})
+document.addEventListener('keydown',e=>{if(e.key==='Escape')for(const d of document.querySelectorAll('details.more[open]'))d.open=false})

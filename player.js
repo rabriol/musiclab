@@ -3,7 +3,7 @@
 import {load, arrange, lines, toAbc, part, INSTRUMENTS, VOICE_NAMES, measureOfArranged, passMeasure,
   measureNumber, fifths, TICKS, validate} from './score.js?v=208'
 
-const VERSION = 209
+const VERSION = 302
 export function start(app) {
   const {$, show, state, ranges, prepareAudio, sound, silence, audioStatus, audioError} = app
   let catalog = [], base = null, view = null, concert = null, a = null, events = []
@@ -108,9 +108,7 @@ export function start(app) {
     if (onlyScore()) return all
     const m = measureOfArranged(d, toDisplay.get(events[index])?.t ?? 0)
     const current = Math.max(0, all.findIndex(([f, t]) => m >= f && m < t))
-    const preview = document.body.classList.contains('score-side') &&
-      matchMedia('(min-width: 961px)').matches && d.staves.length === 1
-    return all.slice(current, current + (preview ? 2 : 1))
+    return all.slice(current, current + 1)
   }
   // Verse being sung now (0-based), for the stacked lyrics.
   const currentVerse = () => (a.firstVerse - 1) + Math.floor(events[index].t / a.length)
@@ -253,7 +251,10 @@ export function start(app) {
     $('forward').disabled = index === events.length - 1
   }
   function controls() {
-    $('play').textContent = pending ? 'Cancelar' : playing ? 'Ⅱ Pausar' : ended ? '▶ Repetir' : '▶ Tocar'
+    const label = pending ? 'Cancelar' : playing ? 'Pausar' : ended ? 'Repetir' : 'Tocar'
+    $('play').innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="' + (pending ? 'M6 6h12v12H6z' : playing ? 'M6 4h4v16H6zM14 4h4v16h-4z' : ended ? 'M12 5V1L7 6l5 5V7a6 6 0 1 1-6 6H4a8 8 0 1 0 8-8z' : 'M7 4l13 8-13 8z') + '"/></svg>'
+    $('play').setAttribute('aria-label', label)
+    $('play').title = label
   }
 
   // ---- Playback ---------------------------------------------------------
@@ -373,23 +374,100 @@ export function start(app) {
   $('tempo').oninput = () => { updateTempo(); if (playing) { pause(); play() } }
   $('tempo-down').onclick = () => changeTempo(-1)
   $('tempo-up').onclick = () => changeTempo(1)
-  const layout = $('score-layout')
-  try {
-    const saved = localStorage.getItem('musiclab-score-layout')
-    if (['above', 'side', 'full'].includes(saved)) layout.value = saved
-  } catch {}
+  // Score-only view: the whole score without the instrument (button and key P).
+  let scoreOnly = false
+  try { scoreOnly = localStorage.getItem('musiclab-score-layout') === 'full' } catch {}
   function applyLayout() {
-    document.body.classList.toggle('score-only', layout.value === 'full')
-    document.body.classList.toggle('score-side', layout.value === 'side')
+    document.body.classList.toggle('score-only', scoreOnly)
+    $('score-only-toggle').setAttribute('aria-pressed', String(scoreOnly))
   }
-  layout.onchange = () => {
-    try { localStorage.setItem('musiclab-score-layout', layout.value) } catch {}
+  function toggleScoreOnly() {
+    scoreOnly = !scoreOnly
+    try { localStorage.setItem('musiclab-score-layout', scoreOnly ? 'full' : 'above') } catch {}
     if (state.scoring && d) {
       applyLayout()
       page = ''
       display()
     }
   }
+  $('score-only-toggle').onclick = toggleScoreOnly
+
+  // ---- Quick search by hymn number or name -------------------------------
+  const find = $('find'), list = $('find-list')
+  const plain = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+  const numberOf = c => (c.title.match(/^(\d+) ·/) ?? [])[1]
+  let matches = [], active = -1
+  function search(q) {
+    q = plain(q.trim())
+    if (!q) return []
+    const scored = []
+    for (const c of catalog) {
+      const n = numberOf(c), title = plain(c.title)
+      let rank = null
+      if (/^\d+$/.test(q)) rank = n === q ? 0 : n?.startsWith(q) ? 1 : null
+      else if (title.includes(q)) rank = title.split(' · ').some(part => part.startsWith(q)) ? 2 : 3
+      if (rank !== null) scored.push([rank, Number(n ?? 1e9), c])
+    }
+    return scored.sort((x, y) => x[0] - y[0] || x[1] - y[1]).slice(0, 8).map(x => x[2])
+  }
+  function setActive(i) {
+    active = i
+    ;[...list.children].forEach((li, k) => li.setAttribute('aria-selected', String(k === i)))
+    find.setAttribute('aria-activedescendant', i >= 0 ? 'find-opt-' + i : '')
+    list.children[i]?.scrollIntoView({block: 'nearest'})
+  }
+  function closeList() {
+    list.hidden = true
+    find.setAttribute('aria-expanded', 'false')
+    find.removeAttribute('aria-activedescendant')
+  }
+  function renderList() {
+    const q = find.value.trim()
+    matches = search(q)
+    list.replaceChildren()
+    if (!q) return closeList()
+    if (!matches.length) {
+      const li = Object.assign(document.createElement('li'), {className: 'empty', textContent: /^\d+$/.test(q) ? 'O hino ' + q + ' ainda não está no MusicLab' : 'Nenhum hino encontrado'})
+      list.append(li)
+    }
+    matches.forEach((c, i) => {
+      const li = document.createElement('li'), n = numberOf(c)
+      li.id = 'find-opt-' + i
+      li.setAttribute('role', 'option')
+      const rest = n ? c.title.slice(n.length + 3).replace(/ · Louvores ao Rei$/, '') : c.title
+      li.innerHTML = (n ? '<b>' + n + '</b>' : '<b>♪</b>') + '<span></span>'
+      li.querySelector('span').textContent = rest
+      li.onmousedown = e => { e.preventDefault(); choose(c) }
+      list.append(li)
+    })
+    list.hidden = false
+    find.setAttribute('aria-expanded', 'true')
+    setActive(matches.length ? 0 : -1)
+  }
+  function choose(c) {
+    closeList()
+    find.value = ''
+    find.blur()
+    if ($('song').value !== c.id) { $('song').value = c.id; $('song').onchange() }
+    const n = numberOf(c)
+    try { history.replaceState(null, '', '#' + (n ?? c.id)) } catch {}
+  }
+  find.oninput = renderList
+  find.onfocus = () => { if (find.value.trim()) renderList() }
+  find.onblur = closeList
+  find.onkeydown = e => {
+    if (e.key === 'ArrowDown' && matches.length) { e.preventDefault(); setActive((active + 1) % matches.length) }
+    else if (e.key === 'ArrowUp' && matches.length) { e.preventDefault(); setActive((active - 1 + matches.length) % matches.length) }
+    else if (e.key === 'Enter') { e.preventDefault(); if (matches[active]) choose(matches[active]) }
+    else if (e.key === 'Escape') { find.value = ''; closeList(); find.blur() }
+  }
+  // Shortcuts in Partituras: "/" searches, "P" toggles the score-only view.
+  document.addEventListener('keydown', e => {
+    if (!state.scoring || e.metaKey || e.ctrlKey || e.altKey) return
+    if (e.target.closest?.('input,select,textarea,[contenteditable],#editor')) return
+    if (e.key === '/') { e.preventDefault(); find.focus() }
+    else if (e.key === 'p' || e.key === 'P') toggleScoreOnly()
+  })
   $('edit-score').onclick = () => { if (base) openEditor(base.source) }
   $('new-score').onclick = () => openEditor(null)
   async function openEditor(json) {
@@ -428,7 +506,7 @@ export function start(app) {
     state.scoring = false
     state.flats = app.savedFlats ?? state.flats
     if (state.n < 58 || state.n > 89) state.n = 67
-    document.body.classList.remove('reading', 'score-only', 'score-side', 'no-sax', 'inst3d')
+    document.body.classList.remove('reading', 'score-only', 'no-sax', 'inst3d')
     $('other3d').hidden = $('inst-info').hidden = true
     document.querySelector('#viewer > .instrument span').textContent = 'Sax alto'
     document.querySelector('#viewer > .instrument small').textContent = 'Mi♭ · Série 480'
