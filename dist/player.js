@@ -3,7 +3,7 @@
 import {load, arrange, lines, toAbc, part, INSTRUMENTS, VOICE_NAMES, measureOfArranged, passMeasure,
   measureNumber, fifths, TICKS, validate} from './score.js?v=208'
 
-const VERSION = 209
+const VERSION = 300
 export function start(app) {
   const {$, show, state, ranges, prepareAudio, sound, silence, audioStatus, audioError} = app
   let catalog = [], base = null, view = null, concert = null, a = null, events = []
@@ -253,7 +253,10 @@ export function start(app) {
     $('forward').disabled = index === events.length - 1
   }
   function controls() {
-    $('play').textContent = pending ? 'Cancelar' : playing ? 'Ⅱ Pausar' : ended ? '▶ Repetir' : '▶ Tocar'
+    const label = pending ? 'Cancelar' : playing ? 'Pausar' : ended ? 'Repetir' : 'Tocar'
+    $('play').innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="' + (pending ? 'M6 6h12v12H6z' : playing ? 'M6 4h4v16H6zM14 4h4v16h-4z' : ended ? 'M12 5V1L7 6l5 5V7a6 6 0 1 1-6 6H4a8 8 0 1 0 8-8z' : 'M7 4l13 8-13 8z') + '"/></svg>'
+    $('play').setAttribute('aria-label', label)
+    $('play').title = label
   }
 
   // ---- Playback ---------------------------------------------------------
