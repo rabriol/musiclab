@@ -3,7 +3,7 @@
 import {load, arrange, lines, toAbc, part, INSTRUMENTS, VOICE_NAMES, measureOfArranged, passMeasure,
   measureNumber, fifths, TICKS, validate} from './score.js?v=208'
 
-const VERSION = 301
+const VERSION = 302
 export function start(app) {
   const {$, show, state, ranges, prepareAudio, sound, silence, audioStatus, audioError} = app
   let catalog = [], base = null, view = null, concert = null, a = null, events = []
@@ -108,9 +108,7 @@ export function start(app) {
     if (onlyScore()) return all
     const m = measureOfArranged(d, toDisplay.get(events[index])?.t ?? 0)
     const current = Math.max(0, all.findIndex(([f, t]) => m >= f && m < t))
-    const preview = document.body.classList.contains('score-side') &&
-      matchMedia('(min-width: 961px)').matches && d.staves.length === 1
-    return all.slice(current, current + (preview ? 2 : 1))
+    return all.slice(current, current + 1)
   }
   // Verse being sung now (0-based), for the stacked lyrics.
   const currentVerse = () => (a.firstVerse - 1) + Math.floor(events[index].t / a.length)
@@ -376,22 +374,21 @@ export function start(app) {
   $('tempo').oninput = () => { updateTempo(); if (playing) { pause(); play() } }
   $('tempo-down').onclick = () => changeTempo(-1)
   $('tempo-up').onclick = () => changeTempo(1)
-  const layout = $('score-layout')
-  try {
-    const saved = localStorage.getItem('musiclab-score-layout')
-    if (['above', 'side', 'full'].includes(saved)) layout.value = saved
-  } catch {}
+  // Score-only view: the whole score without the instrument (button and key P).
+  let scoreOnly = false
+  try { scoreOnly = localStorage.getItem('musiclab-score-layout') === 'full' } catch {}
   function applyLayout() {
-    document.body.classList.toggle('score-only', layout.value === 'full')
-    document.body.classList.toggle('score-side', layout.value === 'side')
-    $('score-only-toggle').setAttribute('aria-pressed', String(layout.value === 'full'))
+    document.body.classList.toggle('score-only', scoreOnly)
+    $('score-only-toggle').setAttribute('aria-pressed', String(scoreOnly))
   }
-  // Quick toggle between the whole score and the previous layout.
-  let lastLayout = layout.value === 'full' ? 'above' : layout.value
   function toggleScoreOnly() {
-    if (layout.value === 'full') layout.value = lastLayout
-    else { lastLayout = layout.value; layout.value = 'full' }
-    layout.onchange()
+    scoreOnly = !scoreOnly
+    try { localStorage.setItem('musiclab-score-layout', scoreOnly ? 'full' : 'above') } catch {}
+    if (state.scoring && d) {
+      applyLayout()
+      page = ''
+      display()
+    }
   }
   $('score-only-toggle').onclick = toggleScoreOnly
 
@@ -471,14 +468,6 @@ export function start(app) {
     if (e.key === '/') { e.preventDefault(); find.focus() }
     else if (e.key === 'p' || e.key === 'P') toggleScoreOnly()
   })
-  layout.onchange = () => {
-    try { localStorage.setItem('musiclab-score-layout', layout.value) } catch {}
-    if (state.scoring && d) {
-      applyLayout()
-      page = ''
-      display()
-    }
-  }
   $('edit-score').onclick = () => { if (base) openEditor(base.source) }
   $('new-score').onclick = () => openEditor(null)
   async function openEditor(json) {
@@ -517,7 +506,7 @@ export function start(app) {
     state.scoring = false
     state.flats = app.savedFlats ?? state.flats
     if (state.n < 58 || state.n > 89) state.n = 67
-    document.body.classList.remove('reading', 'score-only', 'score-side', 'no-sax', 'inst3d')
+    document.body.classList.remove('reading', 'score-only', 'no-sax', 'inst3d')
     $('other3d').hidden = $('inst-info').hidden = true
     document.querySelector('#viewer > .instrument span').textContent = 'Sax alto'
     document.querySelector('#viewer > .instrument small').textContent = 'Mi♭ · Série 480'
