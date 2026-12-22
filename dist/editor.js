@@ -1,6 +1,6 @@
 // Score editor: create and edit scores, then save them as JSON files in dist/scores.
 import {load, toJson, retime, validate, spellMidi, parsePitch, pitchText, arrange, lines, toAbc,
-  measureOf, measureNumber, keyAccidentals, KEYS, VOICE_NAMES, TICKS} from './score.js?v=205'
+  measureOf, measureNumber, keyAccidentals, KEYS, VOICE_NAMES, TICKS} from './score.js?v=208'
 
 const LAYOUTS = {
   melodia: {name: 'Melodia (uma pauta)', staves: [{clef: 'treble', voices: ['S']}]},
@@ -46,7 +46,7 @@ function build() {
       <button id="ed-import">Abrir arquivo</button>
       <button id="ed-download">Baixar arquivo</button>
       <button id="ed-folder" title="Grava em dist/scores no seu projeto (Chrome e Edge)">Salvar no projeto</button>
-      <button id="ed-use" class="primary">Usar no SaxLab</button>
+      <button id="ed-use" class="primary">Usar no MusicLab</button>
       <button id="ed-close" aria-label="Fechar editor">×</button>
       <input type="file" id="ed-file" accept=".json,application/json" hidden>
     </div>
@@ -208,7 +208,7 @@ function draw() {
   try { a = arrange(s, s.source.lyrics.length ? String(verse) : 'all') } catch (e) { a = arrange({...s, lyrics: []}) }
   const {abc, map} = toAbc(a, lines(a))
   const tunes = ABCJS.renderAbc('ed-staff', abc, {add_classes: true, responsive: 'resize', staffwidth: Math.max(400, q('ed-staff').clientWidth - 30),
-    formatting: {vocalfont: 'Arial 14'}, foregroundColor: '#eef3f5', paddingleft: 6, paddingright: 6})
+    formatting: {vocalfont: 'Arial 14'}, foregroundColor: 'currentColor', paddingleft: 6, paddingright: 6})
   const per = Object.fromEntries(a.voiceOrder.map(v => [v, []]))
   for (const line of tunes[0].lines) line.staff?.forEach((st, si) => st.voices.forEach((els, vi) => {
     const v = a.staves[si]?.voices[vi]
@@ -320,10 +320,11 @@ function act(what) {
       return commit()
     }
     case 'delete': {
-      if (notes.length === 1) return
-      if (voice === s.melody && !n.rest) lyricsRemove(lyricIndexFor(sel))
-      notes.splice(sel, 1)
-      sel = Math.max(0, sel - 1)
+      // Removing a pitch leaves its rhythmic space intact in the other voices.
+      if (n.rest) return
+      if (voice === s.melody) lyricsRemove(lyricIndexFor(sel))
+      notes[sel] = {rest: true, d: n.d, t: n.t}
+      if (notes[sel - 1]) notes[sel - 1].tie = false
       return commit()
     }
   }
@@ -363,7 +364,7 @@ function consume(i, need) {
       } else {
         next.d -= need
         need = 0
-        if (!validDuration(next.d)) notes.splice(i, 1, ...restsFor(next.d))
+        // ABC supports fractional lengths. Keep the remaining pitch and lyric.
       }
     }
   }
@@ -372,6 +373,7 @@ const validDuration = d => DURATIONS.some(([b]) => d === b || d === b * 1.5)
 function restsFor(ticks) {
   const out = []
   for (const [b] of DURATIONS) while (ticks >= b) { out.push({rest: true, d: b, t: 0}); ticks -= b }
+  if (ticks > 0) out.push({rest: true, d: ticks, t: 0})
   return out
 }
 function letter(L) {
@@ -471,13 +473,13 @@ async function saveToFolder() {
   if (!json) return
   try {
     if (!dirHandle) {
-      dirHandle = await showDirectoryPicker({id: 'saxlab-scores', mode: 'readwrite'})
+      dirHandle = await showDirectoryPicker({id: 'musiclab-scores', mode: 'readwrite'})
     }
     if (dirHandle.name !== 'scores') {
       try { dirHandle = await dirHandle.getDirectoryHandle('scores') }
       catch { try { dirHandle = await (await dirHandle.getDirectoryHandle('dist')).getDirectoryHandle('scores') } catch {} }
     }
-    if (dirHandle.name !== 'scores') { status('Escolha a pasta dist/scores do SaxLab.'); dirHandle = null; return }
+    if (dirHandle.name !== 'scores') { status('Escolha a pasta dist/scores do MusicLab.'); dirHandle = null; return }
     await writeFile(dirHandle, json.id + '.json', serialize(json))
     // Update the catalog
     let index = []

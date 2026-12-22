@@ -1,4 +1,4 @@
-// SaxLab score model.
+// MusicLab score model.
 // A score is JSON with voices written as "D4:12" tokens (pitch:ticks, quarter = 12 ticks).
 // "r:12" is a rest and a trailing "~" ties the note to the next one.
 // Pitches are spelled explicitly (F#4, Bb3, E4); the key signature only affects display.
@@ -88,6 +88,7 @@ export function validate(s) {
     const notes = s.parsed[v]
     for (const n of notes) {
       const m = measureOf(s, n.t), end = measureStart(s, m + 1)
+      if (n.tie && (n.rest || !notes[notes.indexOf(n) + 1] || notes[notes.indexOf(n) + 1].midi !== n.midi)) problems.push((VOICE_NAMES[v] ?? v) + ': ligadura sem nota de mesma altura no compasso ' + measureNumber(s, m))
       if (n.t + n.d > end) problems.push(VOICE_NAMES[v] + ': nota atravessa a barra no compasso ' + measureNumber(s, m))
     }
     const total = notes.length ? notes.at(-1).t + notes.at(-1).d : 0
@@ -99,12 +100,12 @@ export function validate(s) {
 // ---- Transposition -------------------------------------------------------
 // Interval as [diatonic steps, semitones].
 export const INSTRUMENTS = {
-  hinario:   {name:'Como no hinário', interval:[0,0]},
+  hinario:   {name:'Hinário', interval:[0,0]},
   saxalto:   {name:'Sax alto em Mi♭', interval:[5,9], clef:'treble', range:[58,89], sax:true},
   saxtenor:  {name:'Sax tenor em Si♭', interval:[8,14], clef:'treble', range:[58,89], sax:true},
-  clarinete: {name:'Clarinete em Si♭', interval:[1,2], clef:'treble', range:[52,91]},
-  trompete:  {name:'Trompete em Si♭', interval:[1,2], clef:'treble', range:[54,82]},
-  flauta:    {name:'Flauta', interval:[0,0], clef:'treble', range:[60,96]},
+  clarinete: {name:'Clarinete em Si♭', interval:[1,2], clef:'treble', range:[52,84]},
+  trompete:  {name:'Trompete em Si♭', interval:[1,2], clef:'treble', range:[54,84]},
+  flauta:    {name:'Flauta', interval:[0,0], clef:'treble', range:[60,93]},
   violino:   {name:'Violino', interval:[0,0], clef:'treble', range:[55,93]},
   viola:     {name:'Viola de arco', interval:[0,0], clef:'alto', range:[48,81]},
   violoncelo:{name:'Violoncelo', interval:[0,0], clef:'bass', range:[36,69]}
@@ -148,7 +149,7 @@ export function part(s, voice, instrumentId, octave = null) {
   const p = {...s, key: transposeKey(s.key, [steps, semis]), staves: [{clef: inst.clef, voices: [voice]}],
     parsed: {[voice]: notes}, voiceOrder: [voice], melody: voice, octave: best, instrument: instrumentId,
     // The lyrics belong to the melody; other voices are shown without them.
-    lyrics: voice === s.melody ? s.lyrics : []}
+    lyrics: voice === s.melody ? s.lyrics : [], verseCount: s.lyrics?.length ?? 0}
   p.outOfRange = notes.filter(n => !n.rest && (n.midi < inst.range[0] || n.midi > inst.range[1])).map(n => measureNumber(s, measureOf(s, n.t)))
   // Chords follow the instrument's written key.
   if (steps || semis) p.chords = s.chords.map(c => ({...c, c: transposeChord(c.c, [steps, semis])}))
@@ -165,7 +166,8 @@ export function transposeChord(chord, interval) {
 // The same music is repeated once per verse, one timeline.
 export function arrange(s, selection = 'all') {
   const verses = s.lyrics?.length ? s.lyrics : null
-  const parts = verses ? (selection === 'all' ? verses.map((_, i) => i) : [Number(selection)]) : [0]
+  const count = verses?.length || s.verseCount || 0
+  const parts = count ? (selection === 'all' ? Array.from({length: count}, (_, i) => i) : [Number(selection)]) : [0]
   const passes = parts.length, L = s.length
   const out = {...s, passes, firstVerse: parts[0] + 1, measuresPerPass: s.measures, parsed: {}}
   for (const v of Object.keys(s.parsed))
@@ -196,7 +198,11 @@ function abcPitch(n) {
 }
 function abcLength(ticks) {
   const sixteenths = ticks / 3
-  return sixteenths === 1 ? '' : Number.isInteger(sixteenths) ? String(sixteenths) : '1/' + (3 / ticks)
+  if (sixteenths === 1) return ''
+  if (Number.isInteger(sixteenths)) return String(sixteenths)
+  // All editor durations are multiples of half a tick. ABC needs integer fractions.
+  const numerator = ticks * 2
+  return numerator + '/6'
 }
 // Lines of measures for display: lineSize measures per line, the pickup joins the first line.
 export function lines(a, lineSize = 4) {

@@ -74,6 +74,7 @@ const FL_KEYS = {
 
 // ---- Scene -----------------------------------------------------------------
 let el, scene, cam, renderer, group, anchors = {}, current = [], marks = [], hidden = false
+let currentLabels = {}
 let yaw, pitch, zoom = 1, kind = null, extras = [], offset = 0, pivot
 const VIEW = {violino: [-.32, .12], viola: [-.32, .12], violoncelo: [-.34, .1], clarinete: [-.55, .06], trompete: [-.38, .32], flauta: [-.25, .5]}
 const TILT = {violino: -.1, viola: -.1, violoncelo: -.06, clarinete: -.22, trompete: 0, flauta: -.36}
@@ -132,13 +133,16 @@ export async function mount(container) {
   el.querySelector('.i3-pins').onclick = e => {
     hidden = !hidden
     e.currentTarget.textContent = hidden ? 'Mostrar dedos' : 'Ocultar dedos'
-    highlight(current)
+    highlight(current, currentLabels)
   }
 }
 export function setInstrument(id) {
   if (id === kind) return
   kind = id
-  if (group) pivot.remove(group)
+  if (group) {
+    pivot.remove(group)
+    group.traverse(o => { if (o.isMesh) o.geometry.dispose() })
+  }
   anchors = {}; extras = []
   if (BOWED.includes(id)) STRINGS = STRING_SETS[id]
   group = {violino: () => buildViolin(), viola: () => buildViolin({viola: true}), violoncelo: () => buildViolin({cello: true}),
@@ -178,10 +182,10 @@ function draw() {
 // ids: anchors to light up; labels: [text, extra?, side]
 function highlight(ids, labels = {}) {
   current = ids
+  currentLabels = labels
+  for (const x of extras) x.visible = !hidden && ids.includes('finger')
   for (const m of marks) { m.pin.remove(); m.line.remove() }
   marks = []
-  for (const x of extras) group.remove(x)
-  extras = []
   for (const [id, {o, m}] of Object.entries(anchors)) {
     const on = !hidden && ids.includes(id)
     o.material = on ? (labels[id]?.[1] ? M.gold : M.mint) : m
@@ -562,6 +566,9 @@ export function showNote(midi) {
         : midi < 86 ? 'Mesma digitação da primeira oitava: dirija o ar um pouco mais para frente e mais rápido.' : 'Notas agudas: lábios mais fechados e ar mais rápido.'}
   }
   if (BOWED.includes(kind)) {
+    for (const x of extras) { group.remove(x); x.geometry.dispose() }
+    extras = []
+    delete anchors.finger
     const pos = violin(midi)
     const lowest = {violino: 'Sol3', viola: 'Dó3', violoncelo: 'Dó2'}[kind]
     if (!pos) { highlight([]); return {title: 'Fora da tabela', lines: [], tip: 'A corda solta mais grave é ' + lowest + '.'} }
@@ -575,8 +582,8 @@ export function showNote(midi) {
     const finger = step <= top ? names[step].split(' ')[0] : '↑'
     const ids = ['finger', 'string' + string]
     const labels = {finger: [step ? finger : 'Solta', false, string < 2 ? -1 : 1], ['string' + string]: [STRINGS[string][1], true, string < 2 ? 1 : -1]}
-    highlight(ids, labels)
     extras.push(marker)
+    highlight(ids, labels)
     return {title: 'Corda ' + STRINGS[string][1] + (step ? ' · dedo ' + (step <= top ? names[step] : 'em posição alta') : ' solta'),
       lines: [['Corda', STRINGS[string][1] + ' (' + STRINGS[string][0] + ')'], ['Mão esquerda', step === 0 ? 'Nenhum dedo' : step <= top ? 'Dedo ' + names[step] : 'Posição mais alta']],
       tip: step > top ? 'Essa nota pede uma posição mais alta no espelho.'

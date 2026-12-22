@@ -3,6 +3,21 @@ const $=s=>document.querySelector('#'+s)
 function icon(path){return '<svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="'+path+'"/></svg>'}
 for(let [id,d] of Object.entries({listen:'M3 9h4l5-4v14l-5-4H3z M16 8q4 4 0 8 M19 5q7 7 0 14',help:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M9 9a3 3 0 1 1 4 3q-1 .4-1 2M12 17h.01',reset:'M3 4v6h6 M3 10a9 9 0 1 1 2 8',drag:'M5 7C-2 10 1 16 12 16s14-6 7-9 M9 12l4 4-4 4 M12 3v6',explore:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',train:'M9 17V5l11-2v12 M9 17a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0M20 15a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0'}))$(id).insertAdjacentHTML('afterbegin',icon(d))
 $('help').onclick=()=>document.querySelector('dialog').showModal();$('close').onclick=()=>document.querySelector('dialog').close()
+const themeButton = $('theme')
+function updateTheme(light, persist = false) {
+ document.documentElement.dataset.theme = light ? 'light' : 'dark'
+ themeButton.setAttribute('aria-pressed', String(light))
+ themeButton.title = light ? 'Ativar tema escuro' : 'Ativar tema claro'
+ themeButton.querySelector('.theme-icon').innerHTML = light
+  ? icon('M20.9 13.35A9 9 0 0 1 10.65 3.1 9 9 0 1 0 20.9 13.35Z')
+  : icon('M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.65 17.65l1.42 1.42M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42M12 7a5 5 0 1 0 0 10 5 5 0 1 0 0-10Z')
+ if (persist) {
+  try { localStorage.setItem('musiclab-theme', light ? 'light' : 'dark') } catch {}
+ }
+}
+updateTheme(document.documentElement.dataset.theme === 'light')
+themeButton.onclick = () => updateTheme(document.documentElement.dataset.theme !== 'light', true)
+
 let flats=true,focusKey=()=>{}
 const notes=()=>flats?natural:sharp
 const ranges=[[58,71],[72,83],[84,89]], name=n=>notes()[n%12],oct=n=>Math.floor(n/12)-1
@@ -21,6 +36,7 @@ function spelling(useFlats){
 $('flat').onclick=()=>spelling(true)
 $('sharp').onclick=()=>spelling(false)
 function show(){
+ $('listen').disabled=false
  // Notes outside the alto sax range show the same note one or more octaves inside it.
  const alt=scoring&&(n<58||n>89)?n+12*(n<58?Math.ceil((58-n)/12):-Math.ceil((n-89)/12)):null
  const m=alt??n
@@ -58,7 +74,7 @@ function show(){
 function random(){let [a,b]=ranges[range],old=n;do n=a+Math.floor(Math.random()*(b-a+1));while(n===old);done=false;show()}
 function mode(q){hooks.leave();quiz=q;done=false;$('explore').className=q?'':'active';$('train').className=q?'active':'';q?random():show()}
 $('explore').onclick=()=>mode(false);$('train').onclick=()=>mode(true)
-const hooks={leave(){},pause(){},sounding(){return null}}
+const hooks={leave(){audioRequest++;silence()},pause(){audioRequest++;silence()},sounding(){return null}}
 let audio,wave,scoring=false,audioRequest=0
 const voices=new Set()
 function audioStatus(message=''){
@@ -97,13 +113,14 @@ function silence(){
  voices.clear()
 }
 function audioError(error){
- console.warn('SaxLab: áudio',error)
+ console.warn('MusicLab: áudio',error)
  audioStatus('Não foi possível ativar o áudio. Verifique o volume e o modo silencioso e toque novamente.')
 }
 $('listen').onclick=async()=>{
  hooks.pause()
+ silence()
  // In Partituras the note sounds at the real pitch of the followed voice; in the guide, as the sax sounds.
- const request=audioRequest,midi=hooks.sounding()??n-9
+ const request=++audioRequest,midi=hooks.sounding()??n-9
  audioStatus()
  try{
   await prepareAudio()
@@ -128,4 +145,4 @@ function sound(midi,t,seconds,level=1){
 show()
 import('./model.js').then(m=>{highlight=m.highlight;focusKey=m.focusKey;show()}).catch(e=>{console.error(e);$('model').innerHTML='<p style="padding:90px 25px">Ative o WebGL no navegador para ver o sax 3D. O guia de dedos continua disponível.</p>'})
 
-import('./player.js?v=205').then(p=>p.start({$,show,spelling:useFlats=>{flats=useFlats},state:{get n(){return n},set n(v){n=v},get range(){return range},set range(v){range=v},get flats(){return flats},set flats(v){flats=v},get scoring(){return scoring},set scoring(v){scoring=v},get quiz(){return quiz},set quiz(v){quiz=v},get done(){return done},set done(v){done=v}},ranges,name,oct,prepareAudio,sound,silence,audioStatus,audioError,audio:()=>audio,leaveHooks:hooks})).catch(e=>console.error('SaxLab: player',e))
+import('./player.js?v=212').then(p=>p.start({$,show,spelling:useFlats=>{flats=useFlats},state:{get n(){return n},set n(v){n=v},get range(){return range},set range(v){range=v},get flats(){return flats},set flats(v){flats=v},get scoring(){return scoring},set scoring(v){scoring=v},get quiz(){return quiz},set quiz(v){quiz=v},get done(){return done},set done(v){done=v}},ranges,name,oct,prepareAudio,sound,silence,cancelAudition:()=>{audioRequest++},clearGuide:()=>{$('listen').disabled=true;highlight([]);$('hands').replaceChildren();$('extras').replaceChildren();$('note').textContent='—';$('alias').textContent='';$('oct').textContent='—';$('tip').textContent='Nenhuma nota nesta voz.'},audioStatus,audioError,audio:()=>audio,leaveHooks:hooks})).catch(e=>console.error('MusicLab: player',e))

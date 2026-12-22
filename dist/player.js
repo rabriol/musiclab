@@ -1,9 +1,9 @@
-// Score player: loads JSON scores, renders them with abcjs, plays all voices
+// Score player: loads JSON scores, renders them with abcjs, plays the followed voice
 // and drives the sax guide with the voice the student follows.
 import {load, arrange, lines, toAbc, part, INSTRUMENTS, VOICE_NAMES, measureOfArranged, passMeasure,
-  measureNumber, fifths, TICKS, validate} from './score.js?v=205'
+  measureNumber, fifths, TICKS, validate} from './score.js?v=208'
 
-const VERSION = 205
+const VERSION = 209
 export function start(app) {
   const {$, show, state, ranges, prepareAudio, sound, silence, audioStatus, audioError} = app
   let catalog = [], base = null, view = null, concert = null, a = null, events = []
@@ -11,8 +11,8 @@ export function start(app) {
   let d = null, toDisplay = new Map()
   let index = 0, playing = false, pending = false, ended = false, remaining = 0, audioRequest = 0
   let frame, page = '', groups = new Map(), lyricOwner = []
-  let lastUnit, firstTime
-  const ends = []
+  let lastUnit, firstTime, scoreRequest = 0
+  const ends = [], starts = []
   const local = new Map() // scores created or edited in this browser session
 
   // ---- Catalog --------------------------------------------------------
@@ -32,7 +32,10 @@ export function start(app) {
     if (selected) $('song').value = selected
   }
   async function openScore(id) {
+    const request = ++scoreRequest
+    $('play').disabled = true
     const json = local.get(id) ?? await fetchJson('scores/' + id + '.json?v=' + VERSION)
+    if (request !== scoreRequest) return
     base = load(json)
     base.source = json
     // Verses
@@ -50,6 +53,7 @@ export function start(app) {
 
   // ---- View: voice, instrument, verse -----------------------------------
   function build(keep = false) {
+    if (!base) return
     const at = keep && events[index] ? events[index].t : null
     pause()
     const voice = $('voice').value || base.melody
@@ -60,7 +64,7 @@ export function start(app) {
     concert = arrange(base, verse)
     a.follow = voice
     events = a.parsed[voice].filter(n => !n.rest)
-    d = arrange({...view, lyrics: []}, 'all')
+    d = arrange({...view, lyrics: [], verseCount: 0}, 'all')
     d.verses = view.lyrics?.length ? view.lyrics : null
     toDisplay = new Map()
     for (const v of a.voiceOrder) {
@@ -69,6 +73,7 @@ export function start(app) {
     }
     index = at === null ? 0 : Math.max(0, events.findIndex(e => e.t + e.d > at))
     remaining = 0; ended = false; page = ''
+    if (!state.scoring) return
     const info = INSTRUMENTS[inst]
     const has3d = ['violino', 'viola', 'violoncelo', 'clarinete', 'trompete', 'flauta'].includes(inst)
     // The tenor sax has the same keys and written fingerings as the alto: it uses the sax panel.
@@ -79,7 +84,7 @@ export function start(app) {
     document.body.classList.toggle('inst3d', has3d)
     $('other3d').hidden = !has3d
     $('inst-info').hidden = !has3d
-    if (has3d) instrument3d().then(m => { m.setInstrument(inst); display() })
+    if (has3d) instrument3d().catch(instrumentError)
     const warn = $('range-warning')
     if (view.outOfRange?.length) {
       const bars = [...new Set(view.outOfRange)]
@@ -101,20 +106,24 @@ export function start(app) {
     const narrow = $('staff').clientWidth < (d.verses ? 740 : 580)
     const all = lines(d, narrow ? 2 : 4)
     if (onlyScore()) return all
-    const m = measureOfArranged(d, toDisplay.get(events[index]).t)
-    return [all.find(([f, t]) => m >= f && m < t) ?? all[0]]
+    const m = measureOfArranged(d, toDisplay.get(events[index])?.t ?? 0)
+    const current = Math.max(0, all.findIndex(([f, t]) => m >= f && m < t))
+    const preview = document.body.classList.contains('score-side') &&
+      matchMedia('(min-width: 961px)').matches && d.staves.length === 1
+    return all.slice(current, current + (preview ? 2 : 1))
   }
   // Verse being sung now (0-based), for the stacked lyrics.
   const currentVerse = () => (a.firstVerse - 1) + Math.floor(events[index].t / a.length)
   function render() {
     const ranges = visibleLines()
-    const key = ranges.map(r => r.join('-')).join(',') + (onlyScore() ? 'f' : '')
+    const width = Math.min(1000, Math.max(420, $('staff').clientWidth)) - 20
+    const key = ranges.map(r => r.join('-')).join(',') + ':' + width + (onlyScore() ? 'f' : '')
     if (key === page) return
     page = key
     const {abc, map} = toAbc(d, ranges, {verses: d.verses})
-    const width = Math.min(1000, Math.max(420, $('staff').clientWidth)) - 20
-    const tunes = ABCJS.renderAbc('staff', abc, {responsive: 'resize', add_classes: true, staffwidth: width,
-      formatting: {vocalfont: 'Arial 15'}, paddingtop: 6, paddingbottom: 9, paddingleft: 6, paddingright: 6, foregroundColor: '#eef3f5'})
+    const notation = abc.replace('\nK:', '\n%%stretchlast 1\nK:')
+    const tunes = ABCJS.renderAbc('staff', notation, {responsive: 'resize', add_classes: true, staffwidth: width,
+      formatting: {vocalfont: 'Arial 15'}, paddingtop: 6, paddingbottom: 9, paddingleft: 6, paddingright: 6, foregroundColor: 'currentColor'})
     // Map rendered note groups to score notes, voice by voice.
     groups = new Map()
     const perVoice = Object.fromEntries(d.voiceOrder.map(v => [v, []]))
@@ -137,10 +146,11 @@ export function start(app) {
       g.setAttribute('aria-label', (VOICE_NAMES[voice] ?? voice) + ', ' + note.letter + note.acc.replace('#', '♯').replace('b', '♭') + note.oct + ', ' + position(measureOfArranged(d, note.t)).toLowerCase())
       const go = () => {
         // Stay in the verse being sung: the same spot of the music, in the current pass.
-        const pass = Math.floor(events[index].t / a.length)
+        const pass = Math.floor((events[index]?.t ?? 0) / a.length)
+        const resume = playing || pending
         if (voice !== a.follow) { $('voice').value = voice; build(true) }
         const at = note.t + pass * a.length
-        seek(events.findIndex(e => e.t + e.d > at))
+        seek(events.findIndex(e => e.t + e.d > at), resume)
       }
       g.onclick = go
       g.onkeydown = e => { if (['Enter', ' '].includes(e.key)) { e.preventDefault(); go() } }
@@ -173,7 +183,7 @@ export function start(app) {
     const note = events[index]
     const g = groups.get(toDisplay.get(note))
     g?.classList.add('current')
-    if (d.verses) {
+    if (d.verses && note) {
       // Light the verse being sung; its syllable belongs to the melody note sounding now.
       const verse = currentVerse()
       staff.dataset.verse = verse + 1
@@ -191,10 +201,30 @@ export function start(app) {
     i3 ??= import('./instruments3d.js?v=' + VERSION).then(async m => { await m.mount($('other3d')); return m })
     return i3
   }
+  function instrumentError(error) {
+    console.error('MusicLab: instrumento 3D', error)
+    if (document.body.classList.contains('inst3d')) $('i3-tip').textContent = 'Não foi possível carregar o instrumento 3D.'
+  }
   function display() {
     const note = events[index]
-    if (!note) return
+    if (!note) {
+      render()
+      highlight()
+      $('progress').textContent = 'Voz sem notas'
+      $('now').textContent = 'Pausas'
+      $('prev').disabled = $('forward').disabled = $('restart').disabled = true
+      $('play').disabled = true
+      app.clearGuide()
+      $('i3-note').textContent = '—'
+      $('i3-title').textContent = 'Voz sem notas'
+      $('i3-lines').replaceChildren()
+      $('i3-tip').textContent = ''
+      return
+    }
+    $('play').disabled = $('restart').disabled = false
     if (document.body.classList.contains('inst3d')) instrument3d().then(m => {
+      if (!state.scoring || !document.body.classList.contains('inst3d') || events[index] !== note) return
+      m.setInstrument($('instrument').value)
       const info = m.showNote(note.midi)
       const names = {C:'Dó',D:'Ré',E:'Mi',F:'Fá',G:'Sol',A:'Lá',B:'Si'}
       $('i3-note').innerHTML = names[note.letter] + note.acc.replace('##', '𝄪').replace('#', '♯').replace('bb', '𝄫').replace('b', '♭') + '<span>' + note.oct + '</span>'
@@ -205,15 +235,15 @@ export function start(app) {
         return row
       }))
       $('i3-tip').textContent = info?.tip ?? ''
-    })
-    state.flats = fifths(a.key) < 0
+    }).catch(instrumentError)
+    state.flats = note.acc.includes('b') || (!note.acc && fifths(a.key) < 0)
     state.n = note.midi
     state.range = Math.max(0, ranges.findIndex(([lo, hi]) => note.midi >= lo && note.midi <= hi))
     show()
     render()
     highlight()
     const m = measureOfArranged(a, note.t)
-    const stanza = a.words ? (a.firstVerse + Math.floor(note.t / a.length)) + 'ª estrofe · ' : ''
+    const stanza = base.lyrics?.length ? (a.firstVerse + Math.floor(note.t / a.length)) + 'ª estrofe · ' : ''
     const last = measureNumber(a, a.measuresPerPass - 1)
     $('progress').textContent = stanza + position(m) + (position(m) !== 'Anacruse' ? ' de ' + last : '')
     const name = note.letter + note.acc.replace('##', '𝄪').replace('#', '♯').replace('bb', '𝄫').replace('b', '♭')
@@ -240,13 +270,15 @@ export function start(app) {
   }
   function pause() {
     audioRequest++
+    app.cancelAudition()
     pending = false
     audioStatus()
     if (playing) {
       const before = index
       const time = Math.max(firstTime, audibleTime())
-      while (index + 1 < events.length && ends[index] <= time) index++
-      remaining = Math.max(0, ends[index] - time) / lastUnit
+      while (index + 1 < events.length && starts[index + 1] <= time) index++
+      if (time >= ends[index] && index + 1 < events.length) index++
+      remaining = Math.max(0, ends[index] - Math.max(time, starts[index])) / lastUnit
       if (index !== before) display()
     }
     playing = false
@@ -256,12 +288,14 @@ export function start(app) {
   }
   function tick() {
     const time = audibleTime(), previous = index
-    while (index + 1 < events.length && ends[index] <= time) index++
+    while (index + 1 < events.length && starts[index + 1] <= time) index++
     if (previous !== index) display()
-    if (time >= ends[index]) { pause(); ended = true; remaining = 0; controls(); display(); return }
+    if (index === events.length - 1 && time >= ends[index]) { pause(); ended = true; remaining = 0; controls(); display(); return }
     frame = requestAnimationFrame(tick)
   }
   async function play() {
+    if (!events.length) return
+    app.cancelAudition()
     const request = ++audioRequest
     pending = true
     audioStatus('Ativando áudio…')
@@ -287,20 +321,25 @@ export function start(app) {
     for (const v of voices) for (const n of concert.parsed[v]) {
       if (n.rest || n.t + n.d <= from) continue
       // Tied notes sound as one.
-      if (concert.parsed[v][concert.parsed[v].indexOf(n) - 1]?.tie && n.t > from) continue
+      const previous = concert.parsed[v][concert.parsed[v].indexOf(n) - 1]
+      if (previous?.tie && previous.midi === n.midi && n.t > from) continue
       let d = n.d, k = concert.parsed[v].indexOf(n)
-      while (concert.parsed[v][k]?.tie && concert.parsed[v][k + 1]) d += concert.parsed[v][++k].d
+      while (concert.parsed[v][k]?.tie && concert.parsed[v][k + 1]?.midi === n.midi) d += concert.parsed[v][++k].d
       const start = Math.max(n.t, from)
       sound(n.midi, firstTime + (start - from) * lastUnit, (n.t + d - start) * lastUnit, level)
     }
-    ends.length = events.length
-    for (let j = index; j < events.length; j++) ends[j] = firstTime + (events[j].t + events[j].d - from) * lastUnit
+    ends.length = starts.length = events.length
+    for (let j = index; j < events.length; j++) {
+      starts[j] = firstTime + (events[j].t - from) * lastUnit
+      ends[j] = firstTime + (events[j].t + events[j].d - from) * lastUnit
+    }
     remaining = 0
     display()
     controls()
     frame = requestAnimationFrame(tick)
   }
   function seek(j, resume = playing || pending) {
+    if (!events.length) return
     if (j < 0) j = 0
     pause(); index = Math.min(j, events.length - 1); remaining = 0; ended = false
     if (resume) play()
@@ -319,7 +358,7 @@ export function start(app) {
   $('voice').onchange = rebuild
   $('instrument').replaceChildren(...Object.entries(INSTRUMENTS).map(([id, i]) => new Option(i.name, id)))
   $('instrument').onchange = rebuild
-  $('song').onchange = async () => { pause(); await openScore($('song').value) }
+  $('song').onchange = async () => { pause(); try { await openScore($('song').value) } catch (error) { console.error(error); $('play').disabled = !events.length; audioStatus('Não foi possível carregar a partitura.') } }
   function updateTempo() {
     const tempo = $('tempo'), value = Number(tempo.value)
     $('bpm').textContent = value + ' BPM'
@@ -334,14 +373,24 @@ export function start(app) {
   $('tempo').oninput = () => { updateTempo(); if (playing) { pause(); play() } }
   $('tempo-down').onclick = () => changeTempo(-1)
   $('tempo-up').onclick = () => changeTempo(1)
-  $('only-score').onclick = () => {
-    const on = document.body.classList.toggle('score-only')
-    $('only-score').setAttribute('aria-pressed', on)
-    $('only-score').textContent = on ? 'Mostrar o sax' : 'Só partitura'
-    page = ''
-    display()
+  const layout = $('score-layout')
+  try {
+    const saved = localStorage.getItem('musiclab-score-layout')
+    if (['above', 'side', 'full'].includes(saved)) layout.value = saved
+  } catch {}
+  function applyLayout() {
+    document.body.classList.toggle('score-only', layout.value === 'full')
+    document.body.classList.toggle('score-side', layout.value === 'side')
   }
-  $('edit-score').onclick = () => openEditor(base.source)
+  layout.onchange = () => {
+    try { localStorage.setItem('musiclab-score-layout', layout.value) } catch {}
+    if (state.scoring && d) {
+      applyLayout()
+      page = ''
+      display()
+    }
+  }
+  $('edit-score').onclick = () => { if (base) openEditor(base.source) }
   $('new-score').onclick = () => openEditor(null)
   async function openEditor(json) {
     pause()
@@ -360,44 +409,44 @@ export function start(app) {
   }
 
   $('scores').onclick = () => {
-    if (state.scoring) return
+    if (state.scoring || !base) return
     app.savedFlats = state.flats
     state.quiz = state.done = false
     state.scoring = true
     document.body.classList.add('reading')
+    applyLayout()
     $('player').hidden = false
     $('explore').className = $('train').className = ''
     $('scores').className = 'active'
     if ($('pins').textContent === 'Mostrar dedos') $('pins').click()
     $('reset').click()
-    page = ''
-    display()
+    if (base) build(true)
   }
   app.leaveHooks.leave = () => {
-    if (!state.scoring) return
+    if (!state.scoring) { app.cancelAudition(); silence(); return }
     pause()
     state.scoring = false
     state.flats = app.savedFlats ?? state.flats
     if (state.n < 58 || state.n > 89) state.n = 67
-    document.body.classList.remove('reading', 'score-only', 'no-sax', 'inst3d')
+    document.body.classList.remove('reading', 'score-only', 'score-side', 'no-sax', 'inst3d')
     $('other3d').hidden = $('inst-info').hidden = true
     document.querySelector('#viewer > .instrument span').textContent = 'Sax alto'
     document.querySelector('#viewer > .instrument small').textContent = 'Mi♭ · Série 480'
-    $('only-score').setAttribute('aria-pressed', 'false')
-    $('only-score').textContent = 'Só partitura'
     $('scores').className = ''
     $('player').hidden = true
   }
-  new ResizeObserver(() => { if (state.scoring) { page = ''; render(); highlight() } }).observe($('staff'))
+  new ResizeObserver(() => { if (state.scoring && d) { page = ''; render(); highlight() } }).observe($('staff'))
   document.addEventListener('visibilitychange', () => { if (document.hidden && (playing || pending)) pause() })
 
   // Initial score: #1, #2, #126 open a hymn by number; #<id> opens any score.
   ;(async () => {
     await loadCatalog()
-    const hash = decodeURIComponent(location.hash.slice(1))
-    const byNumber = hash && catalog.find(c => c.title.startsWith(hash + ' ·'))
-    const byId = hash && catalog.find(c => c.id === hash)
+    let hash = location.hash.slice(1)
+    try { hash = decodeURIComponent(hash) } catch {}
+    const byNumber = catalog.find(c => c.title.startsWith(hash + ' ·'))
+    const byId = catalog.find(c => c.id === hash)
     const first = byNumber ?? byId ?? catalog[0]
+    if (!first) throw Error('Catálogo vazio')
     $('song').value = first.id
     await openScore(first.id)
     if (byNumber || byId) $('scores').click()
