@@ -3,7 +3,7 @@
 import {load, arrange, lines, toAbc, part, INSTRUMENTS, VOICE_NAMES, measureOfArranged, passMeasure,
   measureNumber, fifths, TICKS, validate} from './score.js?v=208'
 
-const VERSION = 300
+const VERSION = 301
 export function start(app) {
   const {$, show, state, ranges, prepareAudio, sound, silence, audioStatus, audioError} = app
   let catalog = [], base = null, view = null, concert = null, a = null, events = []
@@ -384,7 +384,93 @@ export function start(app) {
   function applyLayout() {
     document.body.classList.toggle('score-only', layout.value === 'full')
     document.body.classList.toggle('score-side', layout.value === 'side')
+    $('score-only-toggle').setAttribute('aria-pressed', String(layout.value === 'full'))
   }
+  // Quick toggle between the whole score and the previous layout.
+  let lastLayout = layout.value === 'full' ? 'above' : layout.value
+  function toggleScoreOnly() {
+    if (layout.value === 'full') layout.value = lastLayout
+    else { lastLayout = layout.value; layout.value = 'full' }
+    layout.onchange()
+  }
+  $('score-only-toggle').onclick = toggleScoreOnly
+
+  // ---- Quick search by hymn number or name -------------------------------
+  const find = $('find'), list = $('find-list')
+  const plain = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+  const numberOf = c => (c.title.match(/^(\d+) ·/) ?? [])[1]
+  let matches = [], active = -1
+  function search(q) {
+    q = plain(q.trim())
+    if (!q) return []
+    const scored = []
+    for (const c of catalog) {
+      const n = numberOf(c), title = plain(c.title)
+      let rank = null
+      if (/^\d+$/.test(q)) rank = n === q ? 0 : n?.startsWith(q) ? 1 : null
+      else if (title.includes(q)) rank = title.split(' · ').some(part => part.startsWith(q)) ? 2 : 3
+      if (rank !== null) scored.push([rank, Number(n ?? 1e9), c])
+    }
+    return scored.sort((x, y) => x[0] - y[0] || x[1] - y[1]).slice(0, 8).map(x => x[2])
+  }
+  function setActive(i) {
+    active = i
+    ;[...list.children].forEach((li, k) => li.setAttribute('aria-selected', String(k === i)))
+    find.setAttribute('aria-activedescendant', i >= 0 ? 'find-opt-' + i : '')
+    list.children[i]?.scrollIntoView({block: 'nearest'})
+  }
+  function closeList() {
+    list.hidden = true
+    find.setAttribute('aria-expanded', 'false')
+    find.removeAttribute('aria-activedescendant')
+  }
+  function renderList() {
+    const q = find.value.trim()
+    matches = search(q)
+    list.replaceChildren()
+    if (!q) return closeList()
+    if (!matches.length) {
+      const li = Object.assign(document.createElement('li'), {className: 'empty', textContent: /^\d+$/.test(q) ? 'O hino ' + q + ' ainda não está no MusicLab' : 'Nenhum hino encontrado'})
+      list.append(li)
+    }
+    matches.forEach((c, i) => {
+      const li = document.createElement('li'), n = numberOf(c)
+      li.id = 'find-opt-' + i
+      li.setAttribute('role', 'option')
+      const rest = n ? c.title.slice(n.length + 3).replace(/ · Louvores ao Rei$/, '') : c.title
+      li.innerHTML = (n ? '<b>' + n + '</b>' : '<b>♪</b>') + '<span></span>'
+      li.querySelector('span').textContent = rest
+      li.onmousedown = e => { e.preventDefault(); choose(c) }
+      list.append(li)
+    })
+    list.hidden = false
+    find.setAttribute('aria-expanded', 'true')
+    setActive(matches.length ? 0 : -1)
+  }
+  function choose(c) {
+    closeList()
+    find.value = ''
+    find.blur()
+    if ($('song').value !== c.id) { $('song').value = c.id; $('song').onchange() }
+    const n = numberOf(c)
+    try { history.replaceState(null, '', '#' + (n ?? c.id)) } catch {}
+  }
+  find.oninput = renderList
+  find.onfocus = () => { if (find.value.trim()) renderList() }
+  find.onblur = closeList
+  find.onkeydown = e => {
+    if (e.key === 'ArrowDown' && matches.length) { e.preventDefault(); setActive((active + 1) % matches.length) }
+    else if (e.key === 'ArrowUp' && matches.length) { e.preventDefault(); setActive((active - 1 + matches.length) % matches.length) }
+    else if (e.key === 'Enter') { e.preventDefault(); if (matches[active]) choose(matches[active]) }
+    else if (e.key === 'Escape') { find.value = ''; closeList(); find.blur() }
+  }
+  // Shortcuts in Partituras: "/" searches, "P" toggles the score-only view.
+  document.addEventListener('keydown', e => {
+    if (!state.scoring || e.metaKey || e.ctrlKey || e.altKey) return
+    if (e.target.closest?.('input,select,textarea,[contenteditable],#editor')) return
+    if (e.key === '/') { e.preventDefault(); find.focus() }
+    else if (e.key === 'p' || e.key === 'P') toggleScoreOnly()
+  })
   layout.onchange = () => {
     try { localStorage.setItem('musiclab-score-layout', layout.value) } catch {}
     if (state.scoring && d) {

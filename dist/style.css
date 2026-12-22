@@ -159,6 +159,7 @@ h2{margin:0;font-size:18px;font-weight:600;letter-spacing:-.01em}
 .kicker{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
 #song{appearance:none;-webkit-appearance:none;max-width:100%;min-width:0;margin-left:-2px;padding:0 34px 0 2px;border:0;border-radius:8px;background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%236e7581' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") right 4px center/20px no-repeat;font-size:clamp(22px,2.6vw,32px);font-weight:700;letter-spacing:-.03em;line-height:1.2;color:var(--ink);text-overflow:ellipsis;cursor:pointer}
 #song option,#verse option,.dock select option{font-size:15px;font-weight:400;color:#15181d;background:#fff}
+.score-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 #verse,.menu select{appearance:none;-webkit-appearance:none;height:40px;padding:0 34px 0 14px;border:1px solid var(--border);border-radius:12px;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%236e7581' stroke-width='2.2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") right 12px center/14px no-repeat;font-size:14px;font-weight:600;cursor:pointer}
 #range-warning{font-size:13px;color:var(--warn)}
 #player-status,#audio-status{margin:0;font-size:14px;color:var(--muted)}
@@ -185,6 +186,24 @@ h2{margin:0;font-size:18px;font-weight:600;letter-spacing:-.01em}
 .meta{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;font-size:13px;color:var(--faint)}
 .meta span:last-child{text-align:right}
 #now{font-size:15px;font-weight:600;color:var(--accent)}
+
+/* Quick search and score-only toggle */
+.find{position:relative;display:flex;align-items:center;gap:8px;height:40px;width:250px;padding:0 10px 0 12px;border:1px solid var(--border);border-radius:12px;background:var(--bg);color:var(--faint)}
+.find:focus-within{border-color:var(--ink)}
+.find input{flex:1;min-width:0;height:100%;border:0;outline:0;background:none;color:var(--ink);font:inherit;font-size:14px}
+.find input::placeholder{color:var(--faint)}
+.find input::-webkit-search-cancel-button{display:none}
+.find kbd{padding:1px 7px;border:1px solid var(--border);border-radius:6px;font:600 12px Inter,system-ui,sans-serif;color:var(--faint)}
+.find:focus-within kbd{display:none}
+#find-list{position:absolute;z-index:30;top:calc(100% + 6px);left:0;right:0;max-height:320px;overflow:auto;margin:0;padding:6px;list-style:none;border:1px solid var(--border);border-radius:14px;background:var(--bg);box-shadow:var(--shadow)}
+#find-list li{display:flex;align-items:baseline;gap:10px;padding:9px 10px;border-radius:9px;font-size:14px;color:var(--ink);cursor:pointer}
+#find-list li b{min-width:28px;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums}
+#find-list li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#find-list li[aria-selected=true],#find-list li:hover{background:var(--soft)}
+#find-list li.empty{color:var(--faint);cursor:default}
+#score-only-toggle{height:40px;padding:0 14px;border:1px solid var(--border);border-radius:12px;font-size:14px;font-weight:600;color:var(--ink)}
+#score-only-toggle:hover{background:var(--soft)}
+#score-only-toggle[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 
 /* Floating control dock */
 .dock{position:fixed;z-index:20;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:10px;width:max-content;max-width:calc(100% - 24px);padding:8px 10px 8px 8px;border-radius:999px;background:var(--dock);color:var(--dock-ink);box-shadow:var(--shadow)}
@@ -301,6 +320,10 @@ dialog h2{margin-bottom:8px;font-size:20px}
   .more{order:6}
   .options select{width:100%;max-width:none}
   .menu{width:min(260px,calc(100vw - 48px))}
+  .score-tools{width:100%}
+  .find{flex:1 1 100%;width:auto}
+  #verse{flex:1}
+  .find kbd{display:none}
 }
 @media(max-width:380px){
   nav button{padding:6px 8px;font-size:12px}
