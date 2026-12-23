@@ -3,7 +3,7 @@
 import {load, arrange, lines, toAbc, part, INSTRUMENTS, VOICE_NAMES, measureOfArranged, passMeasure,
   measureNumber, fifths, TICKS, validate} from './score.js?v=208'
 
-const VERSION = 306
+const VERSION = 307
 export function start(app) {
   const {$, show, state, ranges, prepareAudio, sound, silence, audioStatus, audioError} = app
   let catalog = [], base = null, view = null, concert = null, a = null, events = []
@@ -26,7 +26,7 @@ export function start(app) {
     for (const [id, json] of local) if (!catalog.some(c => c.id === id)) catalog.push({id, title: titleOf(json)})
     fillSongs()
   }
-  const titleOf = j => (j.number ? j.number + ' · ' : '') + j.title + (j.book ? ' · ' + j.book : '')
+  const titleOf = j => (j.number ? j.number + ' · ' : '') + j.title
   function fillSongs(selected) {
     $('song').replaceChildren(...catalog.map(c => new Option(c.title, c.id)))
     if (selected) $('song').value = selected
@@ -441,7 +441,7 @@ export function start(app) {
       b.className = i === 0 ? 'first' : ''
       b.innerHTML = '<b></b><span></span>'
       b.querySelector('b').textContent = n ?? '♪'
-      b.querySelector('span').textContent = n ? c.title.slice(n.length + 3).replace(/ · Louvores ao Rei$/, '') : c.title
+      b.querySelector('span').textContent = n ? c.title.slice(n.length + 3) : c.title
       b.onclick = () => { npClose(); choose(c) }
       li.append(b)
       return li

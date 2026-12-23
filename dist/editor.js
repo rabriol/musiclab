@@ -484,7 +484,7 @@ async function saveToFolder() {
     // Update the catalog
     let index = []
     try { index = JSON.parse(await (await (await dirHandle.getFileHandle('index.json')).getFile()).text()) } catch {}
-    const title = (json.number ? json.number + ' · ' : '') + json.title + (json.book ? ' · ' + json.book : '')
+    const title = (json.number ? json.number + ' · ' : '') + json.title
     const entry = index.find(e => e.id === json.id)
     if (entry) entry.title = title
     else index.push({id: json.id, title})
