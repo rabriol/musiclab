@@ -3,7 +3,7 @@
 import {load, arrange, lines, toAbc, part, INSTRUMENTS, VOICE_NAMES, measureOfArranged, passMeasure,
   measureNumber, fifths, TICKS, validate} from './score.js?v=208'
 
-const VERSION = 305
+const VERSION = 306
 export function start(app) {
   const {$, show, state, ranges, prepareAudio, sound, silence, audioStatus, audioError} = app
   let catalog = [], base = null, view = null, concert = null, a = null, events = []
@@ -402,11 +402,9 @@ export function start(app) {
   }
   $('score-only-toggle').onclick = toggleScoreOnly
 
-  // ---- Quick search by hymn number or name -------------------------------
-  const find = $('find'), list = $('find-list')
+  // ---- Hymn search: number pad near the thumb, or the name -----------------
   const plain = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
   const numberOf = c => (c.title.match(/^(\d+) ·/) ?? [])[1]
-  let matches = [], active = -1
   function search(q) {
     q = plain(q.trim())
     if (!q) return []
@@ -420,67 +418,23 @@ export function start(app) {
     }
     return scored.sort((x, y) => x[0] - y[0] || x[1] - y[1]).slice(0, 8).map(x => x[2])
   }
-  function setActive(i) {
-    active = i
-    ;[...list.children].forEach((li, k) => li.setAttribute('aria-selected', String(k === i)))
-    find.setAttribute('aria-activedescendant', i >= 0 ? 'find-opt-' + i : '')
-    list.children[i]?.scrollIntoView({block: 'nearest'})
-  }
-  function closeList() {
-    list.hidden = true
-    find.setAttribute('aria-expanded', 'false')
-    find.removeAttribute('aria-activedescendant')
-  }
-  function renderList() {
-    const q = find.value.trim()
-    matches = search(q)
-    list.replaceChildren()
-    if (!q) return closeList()
-    if (!matches.length) {
-      const li = Object.assign(document.createElement('li'), {className: 'empty', textContent: /^\d+$/.test(q) ? 'O hino ' + q + ' ainda não está no MusicLab' : 'Nenhum hino encontrado'})
-      list.append(li)
-    }
-    matches.forEach((c, i) => {
-      const li = document.createElement('li'), n = numberOf(c)
-      li.id = 'find-opt-' + i
-      li.setAttribute('role', 'option')
-      const rest = n ? c.title.slice(n.length + 3).replace(/ · Louvores ao Rei$/, '') : c.title
-      li.innerHTML = (n ? '<b>' + n + '</b>' : '<b>♪</b>') + '<span></span>'
-      li.querySelector('span').textContent = rest
-      li.onmousedown = e => { e.preventDefault(); choose(c) }
-      list.append(li)
-    })
-    list.hidden = false
-    find.setAttribute('aria-expanded', 'true')
-    setActive(matches.length ? 0 : -1)
-  }
   function choose(c) {
-    closeList()
-    find.value = ''
-    find.blur()
     if ($('song').value !== c.id) { $('song').value = c.id; $('song').onchange() }
     const n = numberOf(c)
     try { history.replaceState(null, '', '#' + (n ?? c.id)) } catch {}
   }
-  find.oninput = renderList
-  find.onfocus = () => { if (find.value.trim()) renderList() }
-  find.onblur = closeList
-  find.onkeydown = e => {
-    if (e.key === 'ArrowDown' && matches.length) { e.preventDefault(); setActive((active + 1) % matches.length) }
-    else if (e.key === 'ArrowUp' && matches.length) { e.preventDefault(); setActive((active - 1 + matches.length) % matches.length) }
-    else if (e.key === 'Enter') { e.preventDefault(); if (matches[active]) choose(matches[active]) }
-    else if (e.key === 'Escape') { find.value = ''; closeList(); find.blur() }
-  }
-  // ---- Number pad: type a hymn number with one hand, near the thumb -------
-  const np = $('numpad'), npButton = $('numpad-open')
-  let typed = '', npFound = []
+  const np = $('numpad'), npButton = $('numpad-open'), npInput = $('np-value')
+  let npFound = []
+  const npText = () => npInput.value.trim()
   function npRender() {
-    $('np-value').textContent = typed
-    npFound = typed ? search(typed).slice(0, 3) : []
-    const exact = npFound.some(c => numberOf(c) === typed)
-    $('np-hint').textContent = !typed ? 'Digite o número' : exact ? 'Toque em Abrir'
-      : npFound.length ? npFound.length + (npFound.length > 1 ? ' hinos começam assim' : ' hino começa assim')
-      : 'Não está no MusicLab'
+    const q = npText(), numeric = /^\d*$/.test(q)
+    npInput.classList.toggle('name', !numeric)
+    npFound = q ? search(q).slice(0, numeric ? 3 : 4) : []
+    const exact = npFound.some(c => numberOf(c) === q)
+    $('np-hint').textContent = !q ? 'Digite o número ou toque em ABC para buscar pelo nome'
+      : exact ? 'Toque em Abrir'
+      : npFound.length ? (numeric ? npFound.length + (npFound.length > 1 ? ' hinos começam assim' : ' hino começa assim') : npFound.length + (npFound.length > 1 ? ' hinos encontrados' : ' hino encontrado'))
+      : numeric ? 'O hino ' + q + ' não está no MusicLab' : 'Nenhum hino encontrado'
     $('np-matches').replaceChildren(...npFound.map((c, i) => {
       const li = document.createElement('li'), b = document.createElement('button'), n = numberOf(c)
       b.type = 'button'
@@ -494,26 +448,53 @@ export function start(app) {
     }))
     $('np-go').disabled = !npFound.length
   }
-  function npOpen(first = '') {
-    closeList()
-    typed = first
+  // inputmode="none" keeps the tablet keyboard closed while the big keys are used;
+  // ABC switches to the system keyboard to type a name.
+  function npMode(text) {
+    npInput.inputMode = text ? 'text' : 'none'
+    $('np-abc').setAttribute('aria-pressed', String(text))
+    npInput.placeholder = text ? 'Nome do hino' : 'Nº'
+  }
+  function npOpen(first = '', text = false) {
+    npInput.value = first
+    npMode(text)
     np.hidden = false
     npButton.setAttribute('aria-expanded', 'true')
     document.querySelector('details.more[open]')?.removeAttribute('open')
     npRender()
+    npInput.focus()
   }
   function npClose() {
     np.hidden = true
     npButton.setAttribute('aria-expanded', 'false')
+    npInput.blur()
   }
+  function npGo() { if (npFound[0]) { const c = npFound[0]; npClose(); choose(c) } }
   function npPress(key) {
-    if (/^\d$/.test(key)) { if (typed.length < 3) typed += key }
-    else if (key === 'back') typed = typed.slice(0, -1)
-    else if (key === 'go') { if (npFound[0]) { const c = npFound[0]; npClose(); choose(c) } return }
+    let v = npInput.value
+    if (/^\d$/.test(key)) { if (!/^\d{3}$/.test(v)) v += key }
+    else if (key === 'back') v = v.slice(0, -1)
+    else if (key === 'go') return npGo()
+    npInput.value = v
     npRender()
   }
   npButton.onclick = () => np.hidden ? npOpen() : npClose()
   np.querySelector('.np-keys').onclick = e => { const k = e.target.closest('[data-key]'); if (k) npPress(k.dataset.key) }
+  // Keep focus in the field when a key is tapped, so typing on a real keyboard keeps working.
+  np.querySelector('.np-keys').onmousedown = e => e.preventDefault()
+  npInput.oninput = npRender
+  npInput.onkeydown = e => {
+    if (e.key === 'Enter') { e.preventDefault(); npGo() }
+    else if (e.key === 'Escape') { e.preventDefault(); npClose() }
+  }
+  $('np-abc').onclick = () => {
+    const text = npInput.inputMode !== 'text'
+    npMode(text)
+    if (text && /^\d+$/.test(npText())) npInput.value = ''
+    npRender()
+    npInput.blur()
+    npInput.focus()
+  }
   $('np-close').onclick = npClose
   document.addEventListener('click', e => {
     if (!np.hidden && !e.composedPath().some(el => el === np || el === npButton)) npClose()
@@ -527,21 +508,12 @@ export function start(app) {
   try { npSide(localStorage.getItem('musiclab-numpad-side') === 'left') } catch { npSide(false) }
   $('np-side').onclick = () => npSide(!document.body.classList.contains('np-left'), true)
 
-  // Shortcuts in Partituras: "/" searches, "P" toggles the score-only view,
-  // a digit opens the number pad with it.
+  // Shortcuts in Partituras: a digit opens the search with it, "/" opens it
+  // to type a name, "P" toggles the score-only view.
   document.addEventListener('keydown', e => {
-    if (!state.scoring || e.metaKey || e.ctrlKey || e.altKey) return
-    if (!np.hidden) {
-      if (/^\d$/.test(e.key)) npPress(e.key)
-      else if (e.key === 'Backspace') npPress('back')
-      else if (e.key === 'Enter') npPress('go')
-      else if (e.key === 'Escape') npClose()
-      else return
-      e.preventDefault()
-      return
-    }
+    if (!state.scoring || !np.hidden || e.metaKey || e.ctrlKey || e.altKey) return
     if (e.target.closest?.('input,select,textarea,[contenteditable],#editor')) return
-    if (e.key === '/') { e.preventDefault(); find.focus() }
+    if (e.key === '/') { e.preventDefault(); npOpen('', true) }
     else if (e.key === 'p' || e.key === 'P') toggleScoreOnly()
     else if (/^\d$/.test(e.key)) { e.preventDefault(); npOpen(e.key) }
   })
