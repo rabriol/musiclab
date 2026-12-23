@@ -3,7 +3,7 @@
 import {load, arrange, lines, toAbc, part, INSTRUMENTS, VOICE_NAMES, measureOfArranged, passMeasure,
   measureNumber, fifths, TICKS, validate} from './score.js?v=208'
 
-const VERSION = 304
+const VERSION = 305
 export function start(app) {
   const {$, show, state, ranges, prepareAudio, sound, silence, audioStatus, audioError} = app
   let catalog = [], base = null, view = null, concert = null, a = null, events = []
@@ -377,17 +377,27 @@ export function start(app) {
   // Score-only view: the whole score without the instrument (button and key P).
   let scoreOnly = false
   try { scoreOnly = localStorage.getItem('musiclab-score-layout') === 'full' } catch {}
+  // In score-only view no instrument is shown, so Hinário is the only choice;
+  // the instrument picked before comes back when the view is turned off.
+  let instrumentBefore = null
   function applyLayout() {
     document.body.classList.toggle('score-only', scoreOnly)
     $('score-only-toggle').setAttribute('aria-pressed', String(scoreOnly))
+    const select = $('instrument')
+    for (const o of select.options) o.disabled = scoreOnly && o.value !== 'hinario'
+    select.title = scoreOnly ? 'Em Só partitura, a partitura fica como no hinário' : ''
+    if (scoreOnly && select.value !== 'hinario') { instrumentBefore = select.value; select.value = 'hinario'; return true }
+    if (!scoreOnly && instrumentBefore) { select.value = instrumentBefore; instrumentBefore = null; return true }
+    return false
   }
   function toggleScoreOnly() {
     scoreOnly = !scoreOnly
     try { localStorage.setItem('musiclab-score-layout', scoreOnly ? 'full' : 'above') } catch {}
     if (state.scoring && d) {
-      applyLayout()
+      const changed = applyLayout()
       page = ''
-      display()
+      if (changed) rebuild()
+      else display()
     }
   }
   $('score-only-toggle').onclick = toggleScoreOnly

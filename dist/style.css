@@ -227,6 +227,7 @@ h2{margin:0;font-size:18px;font-weight:600;letter-spacing:-.01em}
 .options label{display:flex}
 .options label>span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .options label[hidden]{display:none}
+.options option:disabled{color:#9aa1ad}
 .options select{appearance:none;-webkit-appearance:none;height:36px;max-width:150px;padding:0 28px 0 14px;border:0;border-radius:999px;background:var(--dock-chip) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23c9ced6' stroke-width='2.4'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") right 10px center/12px no-repeat;color:var(--dock-ink);font-size:13px;font-weight:600;text-overflow:ellipsis;cursor:pointer}
 .more{position:relative}
 .more summary{list-style:none;display:grid;place-items:center;width:36px;height:36px;border-radius:999px;background:var(--dock-chip);color:var(--dock-ink);cursor:pointer}
