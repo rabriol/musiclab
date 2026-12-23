@@ -3,7 +3,7 @@
 import {load, arrange, lines, toAbc, part, INSTRUMENTS, VOICE_NAMES, measureOfArranged, passMeasure,
   measureNumber, fifths, TICKS, validate} from './score.js?v=208'
 
-const VERSION = 303
+const VERSION = 304
 export function start(app) {
   const {$, show, state, ranges, prepareAudio, sound, silence, audioStatus, audioError} = app
   let catalog = [], base = null, view = null, concert = null, a = null, events = []
@@ -461,12 +461,79 @@ export function start(app) {
     else if (e.key === 'Enter') { e.preventDefault(); if (matches[active]) choose(matches[active]) }
     else if (e.key === 'Escape') { find.value = ''; closeList(); find.blur() }
   }
-  // Shortcuts in Partituras: "/" searches, "P" toggles the score-only view.
+  // ---- Number pad: type a hymn number with one hand, near the thumb -------
+  const np = $('numpad'), npButton = $('numpad-open')
+  let typed = '', npFound = []
+  function npRender() {
+    $('np-value').textContent = typed
+    npFound = typed ? search(typed).slice(0, 3) : []
+    const exact = npFound.some(c => numberOf(c) === typed)
+    $('np-hint').textContent = !typed ? 'Digite o número' : exact ? 'Toque em Abrir'
+      : npFound.length ? npFound.length + (npFound.length > 1 ? ' hinos começam assim' : ' hino começa assim')
+      : 'Não está no MusicLab'
+    $('np-matches').replaceChildren(...npFound.map((c, i) => {
+      const li = document.createElement('li'), b = document.createElement('button'), n = numberOf(c)
+      b.type = 'button'
+      b.className = i === 0 ? 'first' : ''
+      b.innerHTML = '<b></b><span></span>'
+      b.querySelector('b').textContent = n ?? '♪'
+      b.querySelector('span').textContent = n ? c.title.slice(n.length + 3).replace(/ · Louvores ao Rei$/, '') : c.title
+      b.onclick = () => { npClose(); choose(c) }
+      li.append(b)
+      return li
+    }))
+    $('np-go').disabled = !npFound.length
+  }
+  function npOpen(first = '') {
+    closeList()
+    typed = first
+    np.hidden = false
+    npButton.setAttribute('aria-expanded', 'true')
+    document.querySelector('details.more[open]')?.removeAttribute('open')
+    npRender()
+  }
+  function npClose() {
+    np.hidden = true
+    npButton.setAttribute('aria-expanded', 'false')
+  }
+  function npPress(key) {
+    if (/^\d$/.test(key)) { if (typed.length < 3) typed += key }
+    else if (key === 'back') typed = typed.slice(0, -1)
+    else if (key === 'go') { if (npFound[0]) { const c = npFound[0]; npClose(); choose(c) } return }
+    npRender()
+  }
+  npButton.onclick = () => np.hidden ? npOpen() : npClose()
+  np.querySelector('.np-keys').onclick = e => { const k = e.target.closest('[data-key]'); if (k) npPress(k.dataset.key) }
+  $('np-close').onclick = npClose
+  document.addEventListener('click', e => {
+    if (!np.hidden && !e.composedPath().some(el => el === np || el === npButton)) npClose()
+  })
+  // Left or right hand: the pad moves to that side and remembers it.
+  function npSide(left, persist) {
+    document.body.classList.toggle('np-left', left)
+    $('np-side').textContent = left ? 'Lado direito →' : '← Lado esquerdo'
+    if (persist) try { localStorage.setItem('musiclab-numpad-side', left ? 'left' : 'right') } catch {}
+  }
+  try { npSide(localStorage.getItem('musiclab-numpad-side') === 'left') } catch { npSide(false) }
+  $('np-side').onclick = () => npSide(!document.body.classList.contains('np-left'), true)
+
+  // Shortcuts in Partituras: "/" searches, "P" toggles the score-only view,
+  // a digit opens the number pad with it.
   document.addEventListener('keydown', e => {
     if (!state.scoring || e.metaKey || e.ctrlKey || e.altKey) return
+    if (!np.hidden) {
+      if (/^\d$/.test(e.key)) npPress(e.key)
+      else if (e.key === 'Backspace') npPress('back')
+      else if (e.key === 'Enter') npPress('go')
+      else if (e.key === 'Escape') npClose()
+      else return
+      e.preventDefault()
+      return
+    }
     if (e.target.closest?.('input,select,textarea,[contenteditable],#editor')) return
     if (e.key === '/') { e.preventDefault(); find.focus() }
     else if (e.key === 'p' || e.key === 'P') toggleScoreOnly()
+    else if (/^\d$/.test(e.key)) { e.preventDefault(); npOpen(e.key) }
   })
   $('edit-score').onclick = () => { if (base) openEditor(base.source) }
   $('new-score').onclick = () => openEditor(null)
@@ -511,6 +578,7 @@ export function start(app) {
     document.querySelector('#viewer > .instrument span').textContent = 'Sax alto'
     document.querySelector('#viewer > .instrument small').textContent = 'Mi♭ · Série 480'
     $('scores').className = ''
+    npClose()
     $('player').hidden = true
   }
   new ResizeObserver(() => { if (state.scoring && d) { page = ''; render(); highlight() } }).observe($('staff'))
