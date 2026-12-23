@@ -130,6 +130,13 @@ h1 span{margin-left:6px;font-size:.42em;font-weight:600;letter-spacing:0;color:v
 .keyboard>.row{gap:12px;flex-wrap:wrap}
 h2{margin:0;font-size:18px;font-weight:600;letter-spacing:-.01em}
 .settings{display:flex;align-items:center;gap:8px}
+#train{gap:8px;height:40px;padding:0 12px 0 6px;border:1px solid var(--border);border-radius:12px;font-size:13px;font-weight:600;color:var(--muted)}
+#train svg{display:none}
+#train .track{position:relative;width:32px;height:20px;border-radius:999px;background:var(--border);transition:background-color .15s}
+#train .track:after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform .15s}
+#train[aria-checked=true]{color:var(--ink);border-color:var(--accent)}
+#train[aria-checked=true] .track{background:var(--accent)}
+#train[aria-checked=true] .track:after{transform:translateX(12px)}
 #tabs,#notation{display:flex;gap:2px;padding:4px;border-radius:12px;border:1px solid var(--border)}
 #tabs button{padding:7px 14px;font-size:13px;font-weight:500;color:var(--muted);border-radius:8px}
 #tabs button.active{background:var(--ink);color:var(--bg)}
@@ -289,7 +296,7 @@ dialog h2{margin-bottom:8px;font-size:20px}
   .info{order:2}
   #keys{grid-template-columns:repeat(7,1fr);grid-auto-flow:row;margin-top:12px}
   #keys button{height:46px;font-size:14px;border-radius:12px}
-  .settings{width:100%;justify-content:space-between}
+  .settings{width:100%;justify-content:space-between;flex-wrap:wrap}
   #tabs button{padding:6px 9px}
   .instrument{top:14px;left:14px}
   #pins,#other3d .i3-pins{top:12px;right:12px;font-size:12px;padding:7px 11px}

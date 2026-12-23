@@ -3,7 +3,7 @@
 import {load, arrange, lines, toAbc, part, INSTRUMENTS, VOICE_NAMES, measureOfArranged, passMeasure,
   measureNumber, fifths, TICKS, validate} from './score.js?v=208'
 
-const VERSION = 302
+const VERSION = 303
 export function start(app) {
   const {$, show, state, ranges, prepareAudio, sound, silence, audioStatus, audioError} = app
   let catalog = [], base = null, view = null, concert = null, a = null, events = []
@@ -494,7 +494,7 @@ export function start(app) {
     document.body.classList.add('reading')
     applyLayout()
     $('player').hidden = false
-    $('explore').className = $('train').className = ''
+    $('explore').className = ''
     $('scores').className = 'active'
     if ($('pins').textContent === 'Mostrar dedos') $('pins').click()
     $('reset').click()
