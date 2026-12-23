@@ -130,6 +130,13 @@ h1 span{margin-left:6px;font-size:.42em;font-weight:600;letter-spacing:0;color:v
 .keyboard>.row{gap:12px;flex-wrap:wrap}
 h2{margin:0;font-size:18px;font-weight:600;letter-spacing:-.01em}
 .settings{display:flex;align-items:center;gap:8px}
+#train{gap:8px;height:40px;padding:0 12px 0 6px;border:1px solid var(--border);border-radius:12px;font-size:13px;font-weight:600;color:var(--muted)}
+#train svg{display:none}
+#train .track{position:relative;width:32px;height:20px;border-radius:999px;background:var(--border);transition:background-color .15s}
+#train .track:after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform .15s}
+#train[aria-checked=true]{color:var(--ink);border-color:var(--accent)}
+#train[aria-checked=true] .track{background:var(--accent)}
+#train[aria-checked=true] .track:after{transform:translateX(12px)}
 #tabs,#notation{display:flex;gap:2px;padding:4px;border-radius:12px;border:1px solid var(--border)}
 #tabs button{padding:7px 14px;font-size:13px;font-weight:500;color:var(--muted);border-radius:8px}
 #tabs button.active{background:var(--ink);color:var(--bg)}
@@ -187,20 +194,7 @@ h2{margin:0;font-size:18px;font-weight:600;letter-spacing:-.01em}
 .meta span:last-child{text-align:right}
 #now{font-size:15px;font-weight:600;color:var(--accent)}
 
-/* Quick search and score-only toggle */
-.find{position:relative;display:flex;align-items:center;gap:8px;height:40px;width:250px;padding:0 10px 0 12px;border:1px solid var(--border);border-radius:12px;background:var(--bg);color:var(--faint)}
-.find:focus-within{border-color:var(--ink)}
-.find input{flex:1;min-width:0;height:100%;border:0;outline:0;background:none;color:var(--ink);font:inherit;font-size:14px}
-.find input::placeholder{color:var(--faint)}
-.find input::-webkit-search-cancel-button{display:none}
-.find kbd{padding:1px 7px;border:1px solid var(--border);border-radius:6px;font:600 12px Inter,system-ui,sans-serif;color:var(--faint)}
-.find:focus-within kbd{display:none}
-#find-list{position:absolute;z-index:30;top:calc(100% + 6px);left:0;right:0;max-height:320px;overflow:auto;margin:0;padding:6px;list-style:none;border:1px solid var(--border);border-radius:14px;background:var(--bg);box-shadow:var(--shadow)}
-#find-list li{display:flex;align-items:baseline;gap:10px;padding:9px 10px;border-radius:9px;font-size:14px;color:var(--ink);cursor:pointer}
-#find-list li b{min-width:28px;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums}
-#find-list li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#find-list li[aria-selected=true],#find-list li:hover{background:var(--soft)}
-#find-list li.empty{color:var(--faint);cursor:default}
+/* Score-only toggle */
 #score-only-toggle{height:40px;padding:0 14px;border:1px solid var(--border);border-radius:12px;font-size:14px;font-weight:600;color:var(--ink)}
 #score-only-toggle:hover{background:var(--soft)}
 #score-only-toggle[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
@@ -220,6 +214,7 @@ h2{margin:0;font-size:18px;font-weight:600;letter-spacing:-.01em}
 .options label{display:flex}
 .options label>span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .options label[hidden]{display:none}
+.options option:disabled{color:#9aa1ad}
 .options select{appearance:none;-webkit-appearance:none;height:36px;max-width:150px;padding:0 28px 0 14px;border:0;border-radius:999px;background:var(--dock-chip) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23c9ced6' stroke-width='2.4'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") right 10px center/12px no-repeat;color:var(--dock-ink);font-size:13px;font-weight:600;text-overflow:ellipsis;cursor:pointer}
 .more{position:relative}
 .more summary{list-style:none;display:grid;place-items:center;width:36px;height:36px;border-radius:999px;background:var(--dock-chip);color:var(--dock-ink);cursor:pointer}
@@ -228,6 +223,38 @@ h2{margin:0;font-size:18px;font-weight:600;letter-spacing:-.01em}
 .menu{position:absolute;right:0;bottom:calc(100% + 12px);width:210px;display:flex;flex-direction:column;gap:2px;padding:6px;border-radius:16px;border:1px solid var(--border);background:var(--bg);color:var(--ink);box-shadow:var(--shadow)}
 .menu button{justify-content:flex-start;padding:10px 12px;border-radius:10px;font-size:14px;font-weight:500}
 .menu button:hover{background:var(--soft)}
+
+/* Number pad for the hymn number (one hand, near the thumb) */
+#numpad-open{width:40px;height:36px;background:var(--dock-chip);color:var(--dock-ink)}
+#numpad-open[aria-expanded=true]{background:var(--dock-ink);color:var(--dock)}
+#numpad{position:fixed;z-index:25;right:24px;bottom:96px;width:340px;max-width:calc(100% - 24px);display:flex;flex-direction:column;gap:12px;padding:18px;border-radius:26px;border:1px solid var(--border);background:var(--bg);color:var(--ink);box-shadow:0 24px 60px rgba(21,24,29,.28)}
+.np-left #numpad{right:auto;left:24px}
+.np-head{display:flex;align-items:center;justify-content:space-between;gap:8px;white-space:nowrap;font-size:13px;font-weight:600;color:var(--muted)}
+.np-head>div{display:flex;gap:6px}
+#np-side{height:32px;padding:0 12px;border:1px solid var(--border);font-size:12px;font-weight:600;color:var(--muted)}
+#np-close{width:32px;height:32px;border:1px solid var(--border);font-size:18px;color:var(--muted)}
+#np-side:hover,#np-close:hover{background:var(--soft);color:var(--ink)}
+.np-display{display:flex;align-items:center;gap:10px;height:72px;padding:0 10px 0 18px;border-radius:18px;background:var(--soft);border:2px solid transparent}
+.np-display:focus-within{border-color:var(--accent)}
+#np-value{flex:1;min-width:0;height:100%;padding:0;border:0;outline:0;background:none;color:var(--ink);caret-color:var(--accent);font:700 44px/1 Inter,system-ui,sans-serif;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+#np-value.name{font-size:22px;font-weight:600;letter-spacing:-.01em}
+#np-value::placeholder{color:var(--border);font-weight:600}
+#np-value::-webkit-search-cancel-button{display:none}
+#np-abc{flex:none;height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--border);background:var(--bg);font-size:14px;font-weight:700;letter-spacing:.04em;color:var(--muted)}
+#np-abc[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+#np-hint{margin:-4px 2px 0;font-size:13px;line-height:1.35;color:var(--faint)}
+#np-matches{display:flex;flex-direction:column;gap:4px;margin:0;padding:0;list-style:none}
+#np-matches:empty{display:none}
+#np-matches button{width:100%;justify-content:flex-start;gap:12px;padding:12px 14px;border-radius:14px;text-align:left}
+#np-matches button.first{background:var(--accent-soft)}
+#np-matches button:hover{background:var(--soft)}
+#np-matches b{min-width:40px;font-size:18px;color:var(--accent);font-variant-numeric:tabular-nums}
+#np-matches span{overflow:hidden;font-size:15px;font-weight:500;text-overflow:ellipsis;white-space:nowrap}
+.np-keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.np-keys button{height:62px;border-radius:16px;border:1px solid var(--border);font-size:24px;font-weight:600;touch-action:manipulation}
+.np-keys button:active{background:var(--chip)}
+.np-keys .np-back{border:0;background:var(--soft);color:var(--muted);font-size:22px}
+.np-keys .np-go{border:0;background:var(--accent);color:var(--on-accent);font-size:18px}
 
 /* Layouts */
 .score-only #viewer,.score-only .info,.score-only .keyboard,.no-sax #viewer,.no-sax .info,.no-sax .keyboard{display:none}
@@ -289,7 +316,7 @@ dialog h2{margin-bottom:8px;font-size:20px}
   .info{order:2}
   #keys{grid-template-columns:repeat(7,1fr);grid-auto-flow:row;margin-top:12px}
   #keys button{height:46px;font-size:14px;border-radius:12px}
-  .settings{width:100%;justify-content:space-between}
+  .settings{width:100%;justify-content:space-between;flex-wrap:wrap}
   #tabs button{padding:6px 9px}
   .instrument{top:14px;left:14px}
   #pins,#other3d .i3-pins{top:12px;right:12px;font-size:12px;padding:7px 11px}
@@ -306,13 +333,14 @@ dialog h2{margin-bottom:8px;font-size:20px}
   .dock .actions button{width:32px}
   .options{order:5;flex:1 1 200px;min-width:0}
   .options label{flex:1;min-width:0}
-  .more{order:6}
+  .more,#numpad-open{order:6}
   .options select{width:100%;max-width:none}
   .menu{width:min(260px,calc(100vw - 48px))}
+  #numpad,.np-left #numpad{left:12px;right:12px;width:auto;bottom:140px}
+  .np-keys button{height:54px}
+  #np-side{display:none}
   .score-tools{width:100%}
-  .find{flex:1 1 100%;width:auto}
   #verse{flex:1}
-  .find kbd{display:none}
 }
 @media(max-width:380px){
   nav button{padding:6px 8px;font-size:12px}
