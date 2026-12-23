@@ -245,7 +245,7 @@ export function toAbc(a, ranges, {chords = true, lyrics = true, verses = null} =
         return m >= from && m < to
       })
       map[v].push(...notes)
-      let out = '', lastM = null, acc = {}, prev = null
+      let out = '', lastM = null, acc = {}, prev = null, tuplet = 0
       const beat = a.meter.endsWith('/8') ? 18 : TICKS
       for (const n of notes) {
         const m = measureOfArranged(a, n.t)
@@ -266,7 +266,11 @@ export function toAbc(a, ranges, {chords = true, lyrics = true, verses = null} =
           acc[k] = n.acc
           txt += abcPitch(n)
         }
-        txt += abcLength(n.d) + (n.tie ? '-' : '')
+        // Triplets: durations that are not whole sixteenths (eighth triplet = 4 ticks)
+        // are written as "(3" groups of three, at 3/2 of their real length.
+        if (!tuplet && n.d % 3) { txt = '(3' + txt; tuplet = 3 }
+        txt += abcLength(tuplet ? n.d * 3 / 2 : n.d) + (n.tie ? '-' : '')
+        if (tuplet) tuplet--
         out += (beamed ? '' : ' ') + txt
         prev = n
       }
