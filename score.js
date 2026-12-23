@@ -204,16 +204,29 @@ function abcLength(ticks) {
   const numerator = ticks * 2
   return numerator + '/6'
 }
-// Lines of measures for display: lineSize measures per line, the pickup joins the first line.
+// Lines for display: [first measure, end measure, first tick, end tick].
+// lineSize measures per line, the pickup joins the first line. With a pickup, a line
+// ends before the last beats of its measure and the next line starts with them, as in
+// the hymnal, so each phrase starts its own line (unless a note would be cut).
 export function lines(a, lineSize = 4) {
   const result = []
+  const all = a.voiceOrder.flatMap(v => a.parsed[v])
+  const cuts = t => all.some(n => n.t < t && n.t + n.d > t)
+  const measureAt = t => measureOfArranged(a, t)
   for (let k = 0; k < a.passes; k++) {
-    const base = k * a.measuresPerPass, total = a.measuresPerPass
-    let m = 0
+    const base = k * a.measuresPerPass, total = a.measuresPerPass, passEnd = (k + 1) * a.length
+    let m = 0, t0 = k * a.length
     while (m < total) {
       const size = m === 0 && a.pickup ? lineSize + 1 : lineSize
-      result.push([base + m, base + Math.min(total, m + size)])
-      m += size
+      const next = Math.min(total, m + size)
+      let t1 = next >= total ? passEnd : arrangedMeasureStart(a, base + next)
+      if (next < total && a.pickup) {
+        const shifted = t1 - a.pickup
+        if (shifted > t0 && !cuts(shifted)) t1 = shifted
+      }
+      result.push([measureAt(t0), measureAt(t1 - 1) + 1, t0, t1])
+      t0 = t1
+      m = next
     }
   }
   return result
@@ -238,14 +251,16 @@ export function toAbc(a, ranges, {chords = true, lyrics = true, verses = null} =
   const map = Object.fromEntries(a.voiceOrder.map(v => [v, []]))
   const sung = a.parsed[a.melody].filter(n => !n.rest)
   const body = []
-  for (const [from, to] of ranges) {
+  for (const [from, to, t0, t1] of ranges) {
+    const inLine = t0 === undefined
+      ? n => { const m = measureOfArranged(a, n.t); return m >= from && m < to }
+      : n => n.t >= t0 && n.t < t1
+    // A line that ends inside a measure (before a phrase's pickup) has no barline.
+    const midMeasure = t1 !== undefined && t1 !== arrangedMeasureStart(a, measureOfArranged(a, t1))
     for (const v of a.voiceOrder) {
-      const notes = a.parsed[v].filter(n => {
-        const m = measureOfArranged(a, n.t)
-        return m >= from && m < to
-      })
+      const notes = a.parsed[v].filter(inLine)
       map[v].push(...notes)
-      let out = '', lastM = null, acc = {}, prev = null
+      let out = '', lastM = null, acc = {}, prev = null, tuplet = 0
       const beat = a.meter.endsWith('/8') ? 18 : TICKS
       for (const n of notes) {
         const m = measureOfArranged(a, n.t)
@@ -266,15 +281,19 @@ export function toAbc(a, ranges, {chords = true, lyrics = true, verses = null} =
           acc[k] = n.acc
           txt += abcPitch(n)
         }
-        txt += abcLength(n.d) + (n.tie ? '-' : '')
+        // Triplets: durations that are not whole sixteenths (eighth triplet = 4 ticks)
+        // are written as "(3" groups of three, at 3/2 of their real length.
+        if (!tuplet && n.d % 3) { txt = '(3' + txt; tuplet = 3 }
+        txt += abcLength(tuplet ? n.d * 3 / 2 : n.d) + (n.tie ? '-' : '')
+        if (tuplet) tuplet--
         out += (beamed ? '' : ' ') + txt
         prev = n
       }
-      body.push('[V:' + v + ']' + out + (to >= a.totalMeasures ? ' |]' : ' |'))
+      body.push('[V:' + v + ']' + out + (to >= a.totalMeasures && !midMeasure ? ' |]' : midMeasure ? '' : ' |'))
       // One lyric line per verse (stacked, as in the hymnal), or the arranged words.
       const texts = verses ?? (a.words ? [a.words] : [])
       if (lyrics && texts.length && v === a.melody) {
-        const first = sung.findIndex(n => measureOfArranged(a, n.t) >= from)
+        const first = sung.findIndex(inLine)
         const count = notes.filter(n => !n.rest).length
         if (first >= 0 && count) for (const words of texts)
           body.push('w: ' + words.slice(first, first + count).map(w => w || '*').join(' ').replaceAll('- ', '-'))
