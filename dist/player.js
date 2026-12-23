@@ -1,9 +1,9 @@
 // Score player: loads JSON scores, renders them with abcjs, plays the followed voice
 // and drives the sax guide with the voice the student follows.
 import {load, arrange, lines, toAbc, part, INSTRUMENTS, VOICE_NAMES, measureOfArranged, passMeasure,
-  measureNumber, fifths, TICKS, validate} from './score.js?v=308'
+  measureNumber, fifths, TICKS, validate} from './score.js?v=309'
 
-const VERSION = 308
+const VERSION = 309
 export function start(app) {
   const {$, show, state, ranges, prepareAudio, sound, silence, audioStatus, audioError} = app
   let catalog = [], base = null, view = null, concert = null, a = null, events = []
@@ -106,8 +106,8 @@ export function start(app) {
     const narrow = $('staff').clientWidth < (d.verses ? 740 : 580)
     const all = lines(d, narrow ? 2 : 4)
     if (onlyScore()) return all
-    const m = measureOfArranged(d, toDisplay.get(events[index])?.t ?? 0)
-    const current = Math.max(0, all.findIndex(([f, t]) => m >= f && m < t))
+    const tick = toDisplay.get(events[index])?.t ?? 0
+    const current = Math.max(0, all.findIndex(([, , t0, t1]) => tick >= t0 && tick < t1))
     return all.slice(current, current + 1)
   }
   // Verse being sung now (0-based), for the stacked lyrics.
