@@ -1,10 +1,10 @@
 // Score player: loads JSON scores, renders them with abcjs, plays the followed voice
 // and drives the sax guide with the voice the student follows.
 import {load, arrange, lines, toAbc, part, INSTRUMENTS, VOICE_NAMES, measureOfArranged, passMeasure,
-  measureNumber, fifths, TICKS, validate} from './score.js?v=309'
+  measureNumber, fifths, TICKS, validate} from './score.js?v=328'
 import {sides} from './float.js?v=318'
 
-const VERSION = 318
+const VERSION = 332
 export function start(app) {
   const {$, show, state, ranges, prepareAudio, sound, silence, audioStatus, audioError} = app
   let catalog = [], base = null, view = null, concert = null, a = null, events = []
@@ -37,6 +37,7 @@ export function start(app) {
     $('play').disabled = true
     const json = local.get(id) ?? await fetchJson('scores/' + id + '.json?v=' + VERSION)
     if (request !== scoreRequest) return
+    $('song-title').textContent = catalog.find(c => c.id === id)?.title ?? titleOf(json)
     base = load(json)
     base.source = json
     // Verses
@@ -45,19 +46,24 @@ export function start(app) {
     $('verse').hidden = !verses
     // Voices
     $('voice').replaceChildren(...base.voiceOrder.map(v => new Option(VOICE_NAMES[v] ?? v, v)))
-    $('voice').value = base.melody
+    if (base.voiceOrder.length > 1) $('voice').prepend(new Option(base.voiceOrder.length === 4 ? '4 vozes' : 'Todas as vozes', 'all'))
+    $('voice').value = base.voiceOrder.length > 1 && allVoices() ? 'all' : base.melody
     $('voice').parentElement.hidden = base.voiceOrder.length < 2
     $('tempo').value = base.tempo ?? 90
     updateTempo()
     build()
   }
 
+  // "4 vozes" sounds every voice; the melody is the one followed on screen.
+  function allVoices() { try { return localStorage.getItem('musiclab-all-voices') === 'yes' } catch { return false } }
+  const together = () => $('voice').value === 'all'
+
   // ---- View: voice, instrument, verse -----------------------------------
   function build(keep = false) {
     if (!base) return
     const at = keep && events[index] ? events[index].t : null
     pause()
-    const voice = $('voice').value || base.melody
+    const voice = together() ? base.melody : $('voice').value || base.melody
     const inst = $('instrument').value
     view = inst === 'hinario' ? base : part(base, voice, inst)
     const verse = $('verse').hidden ? 'all' : $('verse').value
@@ -75,13 +81,16 @@ export function start(app) {
     index = at === null ? 0 : Math.max(0, events.findIndex(e => e.t + e.d > at))
     remaining = 0; ended = false; page = ''
     if (!state.scoring) return
-    const info = INSTRUMENTS[inst]
-    const has3d = ['violino', 'viola', 'violoncelo', 'clarinete', 'trompete', 'flauta'].includes(inst)
+    // Score-only view hides the instrument panel, whatever instrument the score is written for.
+    const panel = scoreOnly ? 'hinario' : inst
+    const info = INSTRUMENTS[panel]
+    // With the instrument on screen, the hymnal is played on a 3D keyboard.
+    const has3d = ['violino', 'viola', 'violoncelo', 'clarinete', 'trompete', 'flauta'].includes(panel) || panel === 'hinario' && !scoreOnly
     // The tenor sax has the same keys and written fingerings as the alto: it uses the sax panel.
     const label = document.querySelector('#viewer > .instrument')
     label.querySelector('span').textContent = inst === 'saxtenor' ? 'Sax tenor' : 'Sax alto'
     label.querySelector('small').textContent = inst === 'saxtenor' ? 'Si♭ · mesmas chaves do alto' : 'Mi♭ · Série 480'
-    document.body.classList.toggle('no-sax', inst !== 'hinario' && !info.sax && !has3d)
+    document.body.classList.toggle('no-sax', panel !== 'hinario' && !info.sax && !has3d)
     document.body.classList.toggle('inst3d', has3d)
     $('other3d').hidden = !has3d
     $('inst-info').hidden = !has3d
@@ -147,7 +156,7 @@ export function start(app) {
         // Stay in the verse being sung: the same spot of the music, in the current pass.
         const pass = Math.floor((events[index]?.t ?? 0) / a.length)
         const resume = playing || pending
-        if (voice !== a.follow) { $('voice').value = voice; build(true) }
+        if (!together() && voice !== a.follow) { $('voice').value = voice; build(true) }
         const at = note.t + pass * a.length
         seek(events.findIndex(e => e.t + e.d > at), resume)
       }
@@ -224,7 +233,17 @@ export function start(app) {
     if (document.body.classList.contains('inst3d')) instrument3d().then(m => {
       if (!state.scoring || !document.body.classList.contains('inst3d') || events[index] !== note) return
       m.setInstrument($('instrument').value)
-      const info = m.showNote(note.midi)
+      // In "4 vozes" the keyboard shows the whole chord; bass staff voices go to the left hand.
+      let chord = []
+      if ($('instrument').value === 'hinario' && together()) {
+        const at = note.t
+        chord = concert.voiceOrder.flatMap(v => {
+          const n = concert.parsed[v].find(x => !x.rest && x.t <= at && at < x.t + x.d)
+          const low = concert.staves.find(s => s.voices.includes(v))?.clef === 'bass'
+          return n ? [{midi: n.midi, hand: low ? 'Mão esquerda' : 'Mão direita', name: VOICE_NAMES[v]}] : []
+        })
+      }
+      const info = m.showNote(note.midi, chord)
       const names = {C:'Dó',D:'Ré',E:'Mi',F:'Fá',G:'Sol',A:'Lá',B:'Si'}
       $('i3-note').innerHTML = names[note.letter] + note.acc.replace('##', '𝄪').replace('#', '♯').replace('bb', '𝄫').replace('b', '♭') + '<span>' + note.oct + '</span>'
       $('i3-title').textContent = info?.title ?? ''
@@ -317,9 +336,9 @@ export function start(app) {
     firstTime = audio.currentTime + .05
     const note = events[index]
     const from = note.t + (remaining ? note.d - remaining : 0)
-    // Only the followed voice sounds, at its real pitch.
-    const voices = [a.follow]
-    const level = 1
+    // The followed voice alone, or all of them together, at their real pitch.
+    const voices = together() ? concert.voiceOrder : [a.follow]
+    const level = voices.length > 1 ? .6 : 1
     for (const v of voices) for (const n of concert.parsed[v]) {
       if (n.rest || n.t + n.d <= from) continue
       // Tied notes sound as one.
@@ -357,7 +376,10 @@ export function start(app) {
   $('forward').onclick = () => seek(index + 1)
   $('verse').onchange = () => { const resume = playing || pending; build(); if (resume) play() }
   const rebuild = () => { const resume = playing || pending; build(true); if (resume) play() }
-  $('voice').onchange = rebuild
+  $('voice').onchange = () => {
+    try { localStorage.setItem('musiclab-all-voices', together() ? 'yes' : 'no') } catch {}
+    rebuild()
+  }
   $('instrument').replaceChildren(...Object.entries(INSTRUMENTS).map(([id, i]) => new Option(i.name, id)))
   $('instrument').onchange = rebuild
   $('song').onchange = async () => { pause(); try { await openScore($('song').value) } catch (error) { console.error(error); $('play').disabled = !events.length; audioStatus('Não foi possível carregar a partitura.') } }
@@ -378,26 +400,18 @@ export function start(app) {
   // Score-only view: the whole score without the instrument (button and key P).
   let scoreOnly = true
   try { scoreOnly = localStorage.getItem('musiclab-score-layout') !== 'above' } catch {}
-  // In score-only view no instrument is shown, so Hinário is the only choice;
-  // the instrument picked before comes back when the view is turned off.
-  let instrumentBefore = null
+  // In score-only view no instrument panel is shown; the score is still written for the one picked.
   function applyLayout() {
     document.body.classList.toggle('score-only', scoreOnly)
     $('score-only-toggle').setAttribute('aria-pressed', String(scoreOnly))
-    const select = $('instrument')
-    for (const o of select.options) o.disabled = scoreOnly && o.value !== 'hinario'
-    select.title = scoreOnly ? 'Em Só partitura, a partitura fica como no hinário' : ''
-    if (scoreOnly && select.value !== 'hinario') { instrumentBefore = select.value; select.value = 'hinario'; return true }
-    if (!scoreOnly && instrumentBefore) { select.value = instrumentBefore; instrumentBefore = null; return true }
-    return false
   }
   function toggleScoreOnly() {
     scoreOnly = !scoreOnly
     try { localStorage.setItem('musiclab-score-layout', scoreOnly ? 'full' : 'above') } catch {}
     if (state.scoring && d) {
-      const changed = applyLayout()
+      applyLayout()
       page = ''
-      if (changed) rebuild()
+      if ($('instrument').value !== 'hinario') rebuild()
       else display()
     }
   }

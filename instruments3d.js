@@ -76,15 +76,15 @@ const FL_KEYS = {
 let el, scene, cam, renderer, group, anchors = {}, current = [], marks = [], hidden = false
 let currentLabels = {}
 let yaw, pitch, tilt, zoom = 1, kind = null, extras = [], offset = 0, pivot
-const VIEW = {violino: [-.32, .12], viola: [-.32, .12], violoncelo: [-.34, .1], clarinete: [-.55, .06], trompete: [-.38, .32], flauta: [-.25, .5]}
+const VIEW = {hinario: [0, -.72], violino: [-.32, .12], viola: [-.32, .12], violoncelo: [-.34, .1], clarinete: [-.55, .06], trompete: [-.38, .32], flauta: [-.25, .5]}
 // Perfil / Chaves / Verso, as on the sax: [yaw, pitch] of each preset.
 const SIDE = Math.PI / 2, BACK = Math.PI
 const STRING_VIEWS = {profile: [-SIDE, 0], keys: [0, 0], back: [BACK, 0]}
-const PRESETS = {violino: STRING_VIEWS, viola: STRING_VIEWS, violoncelo: STRING_VIEWS,
+const PRESETS = {hinario: {profile: [-1.15, -.5], keys: [0, 0], back: [BACK, 0]}, violino: STRING_VIEWS, viola: STRING_VIEWS, violoncelo: STRING_VIEWS,
   clarinete: {profile: [-SIDE, 0], keys: [0, 0], back: [BACK, 0]},
   trompete: {profile: [0, 0], keys: [-.25, 1.05], back: [BACK, 0]},
   flauta: {profile: [0, 0], keys: [0, .8], back: [BACK, 0]}}
-const TILT = {violino: -.1, viola: -.1, violoncelo: -.06, clarinete: -.22, trompete: 0, flauta: -.36}
+const TILT = {hinario: 0, violino: -.1, viola: -.1, violoncelo: -.06, clarinete: -.22, trompete: 0, flauta: -.36}
 const M = {}
 function materials() {
   const std = (o) => new T.MeshStandardMaterial(o)
@@ -158,14 +158,15 @@ export function setInstrument(id) {
   }
   anchors = {}; extras = []
   if (BOWED.includes(id)) STRINGS = STRING_SETS[id]
-  group = {violino: () => buildViolin(), viola: () => buildViolin({viola: true}), violoncelo: () => buildViolin({cello: true}),
+  group = {hinario: () => buildKeyboard(), violino: () => buildViolin(), viola: () => buildViolin({viola: true}), violoncelo: () => buildViolin({cello: true}),
     clarinete: buildClarinet, trompete: buildTrumpet, flauta: buildFlute}[id]()
   group.traverse(o => { if (o.isMesh && o.name.startsWith('touch_')) anchors[o.name.slice(6)] = {o, m: o.material} })
   pivot.add(group)
   ;[yaw, pitch] = VIEW[id]; tilt = TILT[id]; zoom = 1; offset = 0
-  el.querySelector('.i3-name').textContent = {violino: 'Violino', viola: 'Viola de arco', violoncelo: 'Violoncelo', clarinete: 'Clarinete', trompete: 'Trompete', flauta: 'Flauta'}[id]
-  el.querySelector('.i3-sub').textContent = {violino: '4/4 · cordas Sol, Ré, Lá, Mi', viola: 'Clave de dó · cordas Dó, Sol, Ré, Lá',
+  el.querySelector('.i3-name').textContent = {hinario: 'Teclado', violino: 'Violino', viola: 'Viola de arco', violoncelo: 'Violoncelo', clarinete: 'Clarinete', trompete: 'Trompete', flauta: 'Flauta'}[id]
+  el.querySelector('.i3-sub').textContent = {hinario: 'Hinário · som de piano', violino: '4/4 · cordas Sol, Ré, Lá, Mi', viola: 'Clave de dó · cordas Dó, Sol, Ré, Lá',
     violoncelo: 'Clave de fá · cordas Dó, Sol, Ré, Lá', clarinete: 'Si♭ · sistema Boehm', trompete: 'Si♭ · três pistões', flauta: 'Em dó · sistema Boehm'}[id]
+  el.querySelector('[data-view="keys"]').textContent = id === 'hinario' ? 'De cima' : 'Chaves'
   highlight([])
 }
 
@@ -173,19 +174,25 @@ function draw() {
   if (!renderer || !group) return
   const w = el.clientWidth, h = el.clientHeight
   if (!w || !h) return
-  const r = Math.max(13.6, 9 * h / w) / zoom
+  // The keyboard is wide and low: it fills the panel's width instead of its height.
+  const r = (kind === 'hinario' ? 12.2 * h / w : Math.max(13.6, 9 * h / w)) / zoom
   cam.left = -r * w / h; cam.right = -cam.left; cam.top = r; cam.bottom = -r
   cam.updateProjectionMatrix()
   group.rotation.set(pitch, yaw, tilt, 'ZXY')
   pivot.position.y = offset
+  // Zoomed in, the keyboard slides sideways to keep the played keys in the middle.
+  const lit = kind === 'hinario' && zoom > 1.01 ? current.map(id => anchors[id]?.o.position.x).filter(x => x !== undefined) : []
+  pivot.position.x = lit.length ? -lit.reduce((a, b) => a + b, 0) / lit.length * Math.cos(yaw) : 0
   renderer.render(scene, cam)
   const used = []
   for (const {o, pin, line, side} of marks) {
     const p = o.getWorldPosition(new T.Vector3()).project(cam)
     const a = (1 + p.x) * w / 2, b = (1 - p.y) * h / 2
-    let dx = side * (w < 420 ? 44 : 64), dy = 0
+    // Keys sit side by side: their labels go above the keyboard instead of beside it.
+    const above = kind === 'hinario'
+    let dx = above ? 0 : side * (w < 420 ? 44 : 64), dy = above ? -Math.min(76, h * .17) : 0
     if (a + dx < 30 || a + dx > w - 30) dx = -dx
-    for (let j = 0; j < 14 && used.some(([x, y]) => Math.abs(x - a - dx) < 58 && Math.abs(y - b - dy) < 26); j++) dy += 27
+    for (let j = 0; j < 14 && used.some(([x, y]) => Math.abs(x - a - dx) < 58 && Math.abs(y - b - dy) < 26); j++) dy += above ? -27 : 27
     used.push([a + dx, b + dy])
     pin.style.left = a + dx + 'px'; pin.style.top = b + dy + 'px'
     line.style.cssText = 'position:absolute;height:1.5px;pointer-events:none;background:' + (pin.classList.contains('extra') ? '#ffd187' : '#68efc4') +
@@ -255,6 +262,33 @@ function disk(center, axis, r, h, mat, name) {
   m.position.copy(center)
   m.quaternion.setFromUnitVectors(V(0, 1, 0), axis.clone().normalize())
   return m
+}
+
+// ---- Keyboard ----------------------------------------------------------------
+// G1 to C6 covers every note of the hymns. Each key is its own anchor: touch_<midi>.
+const KEY_LOW = 31, KEY_HIGH = 84
+const isBlack = m => [1, 3, 6, 8, 10].includes(m % 12)
+function buildKeyboard() {
+  const g = new T.Group(), W = .55, length = 3.9
+  const whites = []
+  for (let m = KEY_LOW; m <= KEY_HIGH; m++) if (!isBlack(m)) whites.push(m)
+  const left = -whites.length * W / 2
+  const key = (m, x, w, h, d, y, z, mat) => {
+    const k = mesh(new T.BoxGeometry(w, h, d), mat, 'touch_' + m)
+    k.position.set(x, y, z); g.add(k)
+  }
+  let n = 0
+  for (let m = KEY_LOW; m <= KEY_HIGH; m++) {
+    if (isBlack(m)) key(m, left + n * W, W * .6, length * .62, .42, length * .19, .46, M.ebony)
+    else { key(m, left + (n + .5) * W, W * .93, length, .4, 0, 0, M.pearl); n++ }
+  }
+  const width = whites.length * W
+  const box = (w, h, d, x, y, z, mat) => { const b = mesh(new T.BoxGeometry(w, h, d), mat); b.position.set(x, y, z); g.add(b) }
+  box(width + .9, length + 1.5, .5, 0, .4, -.5, M.ebonite) // case under the keys
+  box(width + .9, .95, 1.1, 0, length / 2 + .65, -.05, M.wood) // back rail
+  for (const x of [-1, 1]) box(.45, length + 1.5, 1.0, x * (width / 2 + .23), .4, -.1, M.wood) // side cheeks
+  box(width, .1, .12, 0, length / 2 + .08, .24, M.brass)
+  return g
 }
 
 // ---- Trumpet -----------------------------------------------------------------
@@ -543,8 +577,22 @@ function violinPoint(i, step) {
 
 // ---- Public: show a written note ---------------------------------------------
 // Returns {title, lines, tip} for the info panel, or null when the note is out of the chart.
-export function showNote(midi) {
+// chord: for the keyboard, the other voices sounding with the note, as [{midi, hand, name}].
+export function showNote(midi, chord = []) {
   if (!group) return null
+  if (kind === 'hinario') {
+    const notes = chord.length ? chord : [{midi, hand: midi < 60 ? 'Mão esquerda' : 'Mão direita'}]
+    const playable = notes.filter(n => n.midi >= KEY_LOW && n.midi <= KEY_HIGH)
+    if (!playable.length) { highlight([]); return {title: 'Fora do teclado', lines: [], tip: 'O teclado vai do Sol1 ao Dó6.'} }
+    const NAMES = ['Dó', 'Dó♯', 'Ré', 'Mi♭', 'Mi', 'Fá', 'Fá♯', 'Sol', 'Lá♭', 'Lá', 'Si♭', 'Si']
+    const name = m => NAMES[m % 12] + (Math.floor(m / 12) - 1)
+    const labels = Object.fromEntries(playable.map(n => [String(n.midi), [name(n.midi), n.hand === 'Mão esquerda', 1]]))
+    highlight(playable.map(n => String(n.midi)), labels)
+    const hand = h => playable.filter(n => n.hand === h).map(n => (n.name ? n.name + ': ' : '') + name(n.midi)).join(', ')
+    return {title: chord.length ? 'Acorde das quatro vozes' : isBlack(midi) ? 'Tecla preta' : 'Tecla branca',
+      lines: [['Mão esquerda', hand('Mão esquerda') || 'Livre'], ['Mão direita', hand('Mão direita') || 'Livre']],
+      tip: 'O Dó central é o Dó4. Verde: mão direita; dourado: mão esquerda.'}
+  }
   if (kind === 'trompete') {
     const v = TP[midi]
     if (!v) { highlight([]); return {title: 'Fora da tabela', lines: [], tip: 'Essa nota fica fora da extensão básica do trompete (Fá♯3 a Dó6 escritos).'} }

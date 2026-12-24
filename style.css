@@ -164,8 +164,8 @@ h2{margin:0;font-size:18px;font-weight:600;letter-spacing:-.01em}
 .score-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .score-title{display:flex;flex-direction:column;gap:2px;min-width:0;max-width:100%}
 .kicker{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
-#song{appearance:none;-webkit-appearance:none;max-width:100%;min-width:0;margin-left:-2px;padding:0 34px 0 2px;border:0;border-radius:8px;background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%236e7581' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") right 4px center/20px no-repeat;font-size:clamp(22px,2.6vw,32px);font-weight:700;letter-spacing:-.03em;line-height:1.2;color:var(--ink);text-overflow:ellipsis;cursor:pointer}
-#song option,#verse option,.dock select option{font-size:15px;font-weight:400;color:#15181d;background:#fff}
+#song-title{margin:0;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:clamp(22px,2.6vw,32px);font-weight:700;letter-spacing:-.03em;line-height:1.2;color:var(--ink)}
+#verse option,.dock select option{font-size:15px;font-weight:400;color:#15181d;background:#fff}
 .score-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 #verse{appearance:none;-webkit-appearance:none;height:40px;padding:0 34px 0 14px;border:1px solid var(--border);border-radius:12px;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%236e7581' stroke-width='2.2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") right 12px center/14px no-repeat;font-size:14px;font-weight:600;cursor:pointer}
 #range-warning{font-size:13px;color:var(--warn)}
