@@ -49,3 +49,23 @@ test('partitura apenas com pausas possui notação válida', () => {
   assert.deepEqual(validate(score), [])
   assert.match(toAbc(a, lines(a)).abc, /z16/)
 })
+
+test('compassos de tamanho diferente e mudança de fórmula', () => {
+  const voice = ['C4:24', 'D4:12', 'E4:24', 'F4:24', 'G4:36']
+  const h = load({title: 't', key: 'C', meter: '3/4', tempo: 90, staves: [{clef: 'treble', voices: ['S']}],
+    voices: {S: voice}, bars: [36, 84], meters: [{t: 36, meter: '4/4'}, {t: 84, meter: '3/4'}]})
+  assert.deepEqual(validate(h), [])
+  assert.equal(h.measures, 3)
+  const a = arrange(h)
+  const {abc} = toAbc(a, lines(a))
+  assert.match(abc, /M:3\/4[\s\S]*\| \[M:4\/4\] E8 F8 \| \[M:3\/4\] G12/)
+})
+
+test('mudança de fórmula no começo de uma linha não vai dentro da voz', () => {
+  const h = load({title: 't', key: 'C', meter: '4/4', tempo: 90, meters: [{t: 48, meter: '2/4'}], bars: [48],
+    staves: [{clef: 'treble', voices: ['S', 'A']}], voices: {S: ['C5:48', 'C5:24'], A: ['C4:48', 'C4:24']}})
+  const a = arrange(h)
+  const {abc} = toAbc(a, lines(a, 1))
+  assert.match(abc, /\nM:2\/4\n\[V:S\]/)
+  assert.doesNotMatch(abc, /\[V:.\] \[M:/)
+})

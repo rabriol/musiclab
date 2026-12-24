@@ -1,0 +1,969 @@
+{
+ "6": {
+  "title": "Cantos lá no Céu",
+  "tempo": 85,
+  "credits": "Letra: Johnson Oatman Jr. (1856–1922) · Música: John Robson Sweney (1837–1899) · Original: Holy, Holy, Is What the Angels Sing"
+ },
+ "7": {
+  "title": "Cristo é tudo para mim",
+  "tempo": 82,
+  "credits": "Letra e música: Will L. Thompson (1847–1909) · Original: Jesus Is All the World to Me"
+ },
+ "8": {
+  "title": "Desejamos, ó Senhor",
+  "tempo": 100,
+  "credits": "Letra: J. Boyle (1845–1892) · Música: Conrad Kocher (1786–1872) · Original: For the Beauty of the Earth"
+ },
+ "9": {
+  "title": "Deus poderoso",
+  "tempo": 85,
+  "credits": "Versão: Carlos Henrique Sichieri (1985–) · Original: His Name Is Wonderful"
+ },
+ "10": {
+  "title": "Deus sempre me ama",
+  "tempo": 110,
+  "credits": "Letra: August Rische (1819–1906) · Música: Melodia Turingiana · Original: Gott ist die Liebe"
+ },
+ "11": {
+  "title": "Eterno lar",
+  "tempo": 96,
+  "credits": "Letra: João Gomes da Rocha (1861–1947) · Música: Henry Killick Morley (1835–1906) · Original: New Castle"
+ },
+ "12": {
+  "title": "Ele é Jeová",
+  "tempo": 110,
+  "credits": "Música: Betty J. Robinson · Original: He Is Jehova"
+ },
+ "13": {
+  "title": "Exultação",
+  "tempo": 110,
+  "credits": "Letra: Fanny J. Crosby (1823–1915) · Música: W. H. Doane (1832–1915) · Original: To God Be the Glory"
+ },
+ "14": {
+  "title": "Eu Te amo, meu Mestre",
+  "tempo": 110,
+  "credits": "Letra: Anônimo · Música: Christian Harmony, 1805 · Original: I Love Thee"
+ },
+ "15": {
+  "title": "Fonte de toda bênção",
+  "tempo": 90,
+  "credits": "Letra: Robert Robinson (1735–1790) · Música: Asahel Nettleton (1783–1844) · Original: Fount of Every Blessing"
+ },
+ "16": {
+  "title": "Glória ao Homem-Deus",
+  "tempo": 110,
+  "credits": "Letra: Charles Wesley (1707–1788) · Música: Mendelssohn (1809–1847), arr. William H. Cummings (1831–1915) · Original: Hark! The Herald Angels Sing"
+ },
+ "17": {
+  "title": "Gloriosa cidade",
+  "tempo": 95,
+  "credits": "Letra: Isaac Watts (1674–1748) · Música: Robert Lowry (1826–1899) · Original: Marching to Zion"
+ },
+ "18": {
+  "title": "Grandioso és Tu",
+  "tempo": 80,
+  "credits": "Letra: S. K. Hine; trad. N. Emmerich, 1959 · Música: Melodia tradicional sueca · Original: How Great Thou Art"
+ },
+ "19": {
+  "title": "Glória ao Salvador",
+  "tempo": 110,
+  "credits": "Letra: E. A. Hofmann (1839–1929) · Música: J. H. Stockton (1813–1877) · Original: Glory to His Name"
+ },
+ "20": {
+  "title": "Hino de louvor",
+  "tempo": 95,
+  "credits": "Letra: João Marques da Mota Sobrinho (1883–1964) · Música: Arthur Henry Mann (1850–1929) · Original: Asaph"
+ },
+ "21": {
+  "title": "Jesus é melhor",
+  "tempo": 90,
+  "credits": "Letra: Rhea F. Miller (1894–1966) · Música: George Beverly Shea (1909–2013) · Original: I'd Rather Have Jesus"
+ },
+ "22": {
+  "title": "Louvai a Cristo",
+  "tempo": 120,
+  "credits": "Letra: Fanny J. Crosby (1823–1915) · Música: Chester G. Allen (1812–1877) · Original: Praise Him! Praise Him"
+ },
+ "23": {
+  "title": "Louvores a Jesus",
+  "tempo": 100,
+  "credits": "Letra: Anônimo · Música: Henry Maxwell Wright (1849–1931) · Original: Come, Shout and Sing"
+ },
+ "24": {
+  "title": "Lindo és, meu Mestre",
+  "tempo": 95,
+  "credits": "Letra: Munster Gesangbush, 1677; trad. Joseph A. Seiss (1823–1904) · Música: Schlesische Volkslieder, 1842 · Original: Schönster Herr Jesu, Herrscher aller Erden"
+ },
+ "25": {
+  "title": "Louvamos-Te, ó Deus",
+  "tempo": 100,
+  "credits": "Letra: William Paton Mackay (1839–1885) · Música: John J. Husband (1760–1825) · Original: Revive Us Again"
+ },
+ "26": {
+  "title": "Meu Deus e Criador",
+  "tempo": 100,
+  "credits": "Letra: Anne Steele (1716–1778) · Música: Anônimo · Original: My Maker and My King"
+ },
+ "27": {
+  "title": "Meu Pai",
+  "tempo": 95,
+  "credits": "Letra: Sarah Poulton Kalley (1825–1907) · Música: Jeremiah Clarke (1674–1707) · Original: Brockham"
+ },
+ "28": {
+  "title": "Meu Salvador",
+  "tempo": 85,
+  "credits": "Original: My Saviour"
+ },
+ "29": {
+  "title": "Música celeste",
+  "tempo": 80,
+  "credits": "Hymns for God’s Peculiar People, 1849 · Original: What Heavenly Song"
+ },
+ "30": {
+  "title": "O mundo é Teu, Senhor",
+  "tempo": 112,
+  "credits": "Letra: Malbie D. Babcock (1858–1901) · Música: F. L. Sheppard (1852–1930) · Original: This Is My Father's World"
+ },
+ "31": {
+  "title": "O cântico dos salvos",
+  "tempo": 95,
+  "credits": "Letra: R. Saillens · Música: W. B. Bradbury · Original: Souls of Men"
+ },
+ "32": {
+  "title": "O reino de Deus na Terra",
+  "tempo": 110,
+  "credits": "Letra: Daniel C. Roberts (1841–1907) · Música: George W. Warren (1828–1902) · Original: God of Our Fathers Whose Almighty Hand",
+  "fanfare": true
+ },
+ "33": {
+  "title": "O rubro manancial",
+  "tempo": 100,
+  "credits": "Letra: Phoebe Palmer (1807–1874) · Música: J. F. Knapp (1839–1908) · Original: The Cleansing Wave"
+ },
+ "34": {
+  "title": "Perdão, paz e poder",
+  "tempo": 98,
+  "credits": "Letra: El Nathan (1840–1901) · Música: James McGranaham (1840–1907) · Original: Pardon, Peace and Power"
+ },
+ "35": {
+  "title": "Precioso é Jesus para mim",
+  "tempo": 82,
+  "credits": "Letra e música: Charles Hutchinson Gabriel (1856–1932) · Original: He Is So Precious to Me"
+ },
+ "36": {
+  "title": "Onipotente Rei",
+  "tempo": 100,
+  "credits": "Letra: Anônimo · Música: Felice de Giardini (1716–1796) · Original: Come, Thou Almighty King"
+ },
+ "37": {
+  "title": "Saudai o nome de Jesus",
+  "tempo": 110,
+  "credits": "Letra: Edward Perronet (1721–1798) · Música: Oliver Holden (1765–1844) · Original: Crown Him Lord of All"
+ },
+ "38": {
+  "title": "Seguirei cantando",
+  "tempo": 80,
+  "credits": "Letra e música: Carl Stuart Hamblen (1908–1989) · Original: Until Then"
+ },
+ "39": {
+  "title": "Santo, Santo, Santo",
+  "tempo": 95,
+  "credits": "Letra: Reginald Heber (1783–1826) · Música: John Bacchus Dykes (1823–1876) · Original: Holy, Holy, Holy"
+ },
+ "40": {
+  "title": "Tuas obras Te coroam",
+  "tempo": 105,
+  "credits": "Letra: Henry Van Dyke (1852–1933), adapt. Isaac Nicolau Salum (1913–1993) · Música: Ludwig van Beethoven (1770–1827), da Nona Sinfonia · Original: Hymn to Joy"
+ },
+ "41": {
+  "title": "Tudo és p’ra mim",
+  "tempo": 105,
+  "credits": "Versão: Eunice Dias (1970–) e Marcelo de Araújo (1963–) · Original: He’s Everything to Me"
+ },
+ "42": {
+  "title": "Vem à igreja comigo",
+  "tempo": 110,
+  "credits": "Letra e música: William Savage Pits (1830–1918) · Original: The Church in the Wildwood"
+ },
+ "43": {
+  "title": "Um belo hino",
+  "tempo": 110,
+  "credits": "Letra e música: Elton M. Roth · Original: In My Heart There Rings a Melody"
+ },
+ "44": {
+  "title": "A tempo na escola",
+  "tempo": 95,
+  "credits": "Letra: T. Hastings (1784–1872) · Música: D. E. Jones (1815–1881) · Original: Bid Our Doubtings Cease"
+ },
+ "45": {
+  "title": "A Escola Sabatina",
+  "tempo": 105,
+  "credits": "Letra: Joseph Hart (1712–1768) · Música: Jean J. Rousseau (1712–1778) · Original: In Sweet Communion"
+ },
+ "46": {
+  "title": "Rumo à Escola Sabatina",
+  "tempo": 110,
+  "credits": "Letra: Fanny J. Crosby (1823–1915) · Música: William B. Bradbury (1816–1868) · Original: Wir ergreiffe alle uns’re Waff und Wehr"
+ },
+ "47": {
+  "title": "Adoração",
+  "tempo": 90,
+  "credits": "Letra e música: Joás da Silva Barbosa (1985–)"
+ },
+ "48": {
+  "title": "Doxologia",
+  "tempo": 100,
+  "credits": "Letra: Isaac Watts (1674–1748) · Música: Guillaume Franc (1500–1570) · Original: Old Hundredth"
+ },
+ "49": {
+  "title": "Canção de louvor",
+  "tempo": 80,
+  "credits": "Letra e música: David Graham (1948–) · Original: In Moments Like These"
+ },
+ "50": {
+  "title": "Em Tuas mãos",
+  "tempo": 85,
+  "credits": "Letra e música: Diane Ball (1941–) · Original: In His Time"
+ },
+ "51": {
+  "title": "Eu Te amo, ó Deus",
+  "tempo": 80,
+  "credits": "Letra e música: Laurie Klein (1950–) · Original: ?I Love ?ou, Lord?"
+ },
+ "52": {
+  "title": "Fala, Senhor, a nós",
+  "tempo": 70,
+  "credits": "Letra e música: Samuel P. J. (1982–)"
+ },
+ "53": {
+  "title": "Prepara o nosso coração",
+  "tempo": 70,
+  "credits": "Letra e música: Cristiano Costa (1990–)"
+ },
+ "54": {
+  "title": "Reunimo-nos no santo templo",
+  "tempo": 80,
+  "credits": "Letra e música: Geron Davis (1960–) · Original: ?Holy Ground?"
+ },
+ "55": {
+  "title": "Silêncio",
+  "tempo": 75,
+  "credits": "Letra: Fanny J. Crosby (1823–1915) · Música: W. H. Doane (1832–1915) · Original: ?Be Silent, Be Silent?"
+ },
+ "56": {
+  "title": "Amigo, não saia sem Cristo",
+  "tempo": 120,
+  "credits": "Letra e música: Lawrence Forbes Taylor · Original: ?Don't Go Away Without Jesus?"
+ },
+ "58": {
+  "title": "Cantai alegremente a Deus",
+  "tempo": 105,
+  "credits": "Letra: John S. B. Monsell (1811–1875) Trad. J. W. Faustini (1931–) · Música: Johann Steuerlein (1546–1613) · Original: ?Sing to The Lord of Harvest?"
+ },
+ "59": {
+  "title": "Ofertório",
+  "tempo": 110,
+  "credits": "Letra: Manoel da Silveira Porto Filho (1908–1988) · Música: Henry W. Greatcrex (1811–1858) · Original: ?Manoah?"
+ },
+ "60": {
+  "title": "Soam as palavras",
+  "tempo": 110,
+  "credits": "Letra: Hellen E. Rasmussen · Música: H. L. Gilmour (1836–1920) · Original: ?Hear the Words of Scripture?"
+ },
+ "61": {
+  "title": "A lida semanal findou",
+  "tempo": 85,
+  "credits": "Letra: S. Stenett (1727–1795) · Música: L. Mason (1792–1872) · Original: ?Another Si? Days Work Is Done?"
+ },
+ "62": {
+  "title": "A semana já passou",
+  "tempo": 95,
+  "credits": "Letra: John Newton (1725–1807) · Música: Lowell Mason (1792–1872) · Original: ?Safely Through Another Week?"
+ },
+ "63": {
+  "title": "Bem-vindo o santo dia",
+  "tempo": 100,
+  "credits": "Letra: Thomas Hayward In J. Dobell’s Collection (1806) · Música: Federich Schneider (1786–1853) Arr. Lowell Mason (1792–1872) · Original: ?Welcome, Delighful Mom?"
+ },
+ "64": {
+  "title": "Dia santo e divinal",
+  "tempo": 100,
+  "credits": "Letra: Everaldo Cruz Luz (1954–) · Música: L. B. Bridgers (1884–1948) · Original: ?He Keeps Me Singing?"
+ },
+ "65": {
+  "title": "Do santo sábado és Senhor",
+  "tempo": 90,
+  "credits": "Letra e música: Douglas Albert Raoul Aufrane (1892–1980) · Original: ?Far From All Care?"
+ },
+ "66": {
+  "title": "O dia do Senhor",
+  "tempo": 100,
+  "credits": "Letra: Thomas Ken (1637–1711) · Música: François Hippolyte Barthelemon (1741–1808) · Original: ?Morning Hymn?"
+ },
+ "67": {
+  "title": "Hoje é o dia do Senhor",
+  "tempo": 80,
+  "credits": "Letra e música: Rute Abbadia (1959–)"
+ },
+ "68": {
+  "title": "Santo dia",
+  "tempo": 95,
+  "credits": "Letra: L. E. C. Joers (1900–1999) Adap. V.e. Berry · Música: John F. Anderson (1893–1974) · Original: ?Holy Sabbath Day?"
+ },
+ "69": {
+  "title": "Saudando o sábado",
+  "tempo": 100,
+  "credits": "Letra: Ella M. Robinson · Música: Wm. Bradbury Arr. R. C. Barger · Original: ?God's Day?"
+ },
+ "70": {
+  "title": "Bem de manhã",
+  "tempo": 100,
+  "credits": "Letra: Letra anônima em Psaumes Et Cantiques · Música: Sophia Zuberbühler (1833–1893) · Original: ?Velle Tou?ours?"
+ },
+ "71": {
+  "title": "De manhã bem cedo",
+  "tempo": 95,
+  "credits": "Letra: L. M. B. Bateman (1843–1943) · Música: Fred A. Fillmore (1856–1925) · Original: ?I Will Early Seek the Saviour?"
+ },
+ "72": {
+  "title": "Senhor, Tu ouvirás",
+  "tempo": 83,
+  "credits": "Letra: Isaac Watts (1674–1748) · Música: Aaron Willians (1731–1776) · Original: ?Lord, in the Morning?"
+ },
+ "73": {
+  "title": "Cântico vespertino",
+  "tempo": 83,
+  "credits": "Letra: Mary Artemísia Lathbury (1841–1913) Adapt. Manoel da Silveira Porto Filho (1962) · Música: William Fisk Sherwin (1826–1888) · Original: ?Day is Dying in the West ?"
+ },
+ "74": {
+  "title": "Comigo habita",
+  "tempo": 75,
+  "credits": "Letra: Henry F. Lyte (1793–1847) · Música: William N. Monk (1823–1889) · Original: ?Abide With Me?"
+ },
+ "75": {
+  "title": "Fica comigo, Salvador",
+  "tempo": 83,
+  "credits": "Letra: John Keble (1792–1866) · Música: L. M. German Adapt. de Katholisches geistliche Gesanbuch Viena (1744) · Original: ?Sun of My Soul?"
+ },
+ "76": {
+  "title": "Desce o sol atrás dos montes",
+  "tempo": 100,
+  "credits": "Letra e música: J. Mcgranahan (1840–1907) · Original: ?Nearer Home?"
+ },
+ "77": {
+  "title": "Oração noturna",
+  "tempo": 105,
+  "credits": "Letra: Sabine Baring-gold (1834–1924) Adapt. João Gomes da Rocha (1861–1947) · Música: Melodia Anônima Harm. George H. Loud (1859–1908) · Original: ?Lyndhurst?"
+ },
+ "78": {
+  "title": "Perdão, Senhor!",
+  "tempo": 85,
+  "credits": "Letra: C. M. Battersby (Início do séc. XX) · Música: C. H. Gabriel (1856–1932) · Original: ?An Evening Prayer?"
+ },
+ "79": {
+  "title": "Amor perene",
+  "tempo": 105,
+  "credits": "Letra: Guilherme Luiz dos Santos Ferreira (1850–1934) · Música: Charles Châtelanat, (1833–1907) M. AVOCAT em \"Cantiques du Messager\" · Original: ?Suive? L'Agneau?"
+ },
+ "80": {
+  "title": "Deus excelso",
+  "tempo": 112,
+  "credits": "Letra: Samuel Rodigast, 1675 Trad. Sarah Poulton Kalley (1825–1907) · Música: Severus Gastorius, 1675 em Nürnbergisches Gesangbuch, 1690 · Original: ?Baden?"
+ },
+ "81": {
+  "title": "Nasce Jesus",
+  "tempo": 105,
+  "credits": "Letra: Roberto H. Moreton (1844–1917) · Música: Robert Lowry (1826–1899) · Original: ?Natal?cio?"
+ },
+ "82": {
+  "title": "Numa noite azul",
+  "tempo": 83,
+  "credits": "Letra: Edmund H. Sears (1810–1876) · Música: Richard S. Willis (1819–1900) · Original: ?It Came Upon the Midnight Clear?"
+ },
+ "83": {
+  "title": "Noite de paz",
+  "tempo": 60,
+  "credits": "Letra: Adap. Joseph Mohr (1792–1848) · Música: Franz Xaver Gruber (1787–1863) · Original: ?Silent Night?"
+ },
+ "84": {
+  "title": "Pequena vila de Belém",
+  "tempo": 100,
+  "credits": "Letra: Philips Brooks (1835–1893) · Música: L. H. Redner (1831–1908) · Original: ?O Little Town of Bethlehem?"
+ },
+ "85": {
+  "title": "Glória a Deus nas alturas!",
+  "tempo": 120,
+  "credits": "Letra: William Marion Runyan 1923 · Música: Melodia Tradicional Francesa · Original: ?Angels We Have Heard on High?"
+ },
+ "86": {
+  "title": "Contai-me a velha história",
+  "tempo": 100,
+  "credits": "Letra: Katherine Hankey (1834–1911) · Música: W. H. Doane (1832–1915) · Original: ?Tell me the Old, old Story?"
+ },
+ "87": {
+  "title": "Conta-me a história de Cristo",
+  "tempo": 95,
+  "credits": "Letra: Fanny J. Crosby (1823–1915) · Música: John R. Sweney (1837–1899) · Original: ?Tell Me the Story of Jesus?"
+ },
+ "88": {
+  "title": "A mensagem da cruz",
+  "tempo": 60,
+  "credits": "Letra e música: George Bennard (1837–1958) · Original: ?Old Rugged Cross?"
+ },
+ "89": {
+  "title": "Ao pé da cruz",
+  "tempo": 75,
+  "credits": "Letra: Fanny J. Crosby (1823–1915) · Música: William H. Doane (1832–1915) · Original: ?Near the Cross?"
+ },
+ "90": {
+  "title": "Contemplação da cruz",
+  "tempo": 80,
+  "credits": "Letra: Isaac Watts (1674–1748) Adap. Manoel da Silveira Porto Filho (1908–1988) · Música: Canto Gregoriano Arr. Lowell Mason (1792–1872) · Original: ?When I Survey the Wondrous Cross?"
+ },
+ "91": {
+  "title": "Cristo no horto",
+  "tempo": 83,
+  "credits": "Letra: Sidney Lanier 1880 · Música: Peter Christian Lukin (1858–1931) · Original: ?Into the Woods My Master Went?"
+ },
+ "92": {
+  "title": "Leva-me ao Calvário",
+  "tempo": 100,
+  "credits": "Letra: Versão: Eunice Dias (1970–) e Marcelo de Araújo (1963–) · Música: Jennie Evelyn Hussey · Original: ?Lead Me To Calvary?"
+ },
+ "93": {
+  "title": "Momentos preciosos",
+  "tempo": 85,
+  "credits": "Letra: Raphael Pages Camacho (1900–1969) · Música: (Zum Frieden) Melodia e Harmonização de Johan Sebastian Bach (1685–1750)"
+ },
+ "94": {
+  "title": "Monte do Calvário",
+  "tempo": 80,
+  "credits": "Letra e música: Keith Witford · Original: ?On a Rugged Hill?"
+ },
+ "95": {
+  "title": "Na cruz morri por Ti",
+  "tempo": 75,
+  "credits": "Letra: Frances Ridley Havergal (1836–1879) · Música: Philip P. Bliss (1838–1876) · Original: ?I Gave My Life For Thee?"
+ },
+ "96": {
+  "title": "Ó, fronte ensanguentada!",
+  "tempo": 75,
+  "credits": "Letra: Bernard de Clairvaux (1091–1153) · Música: Hans L. Hassler (1564–1612) Harm. J. S. Bach (1685–1750) · Original: ?Salve Caput Cruentatum?"
+ },
+ "97": {
+  "title": "Olha a Jesus",
+  "tempo": 98,
+  "credits": "Letra e música: F. E. Belden (1858–1945) · Original: ?Look upon Jesus, Sinless is He?"
+ },
+ "98": {
+  "title": "Por que me amou assim?",
+  "tempo": 68,
+  "credits": "Letra e música: Robert Harkness (1880–1961) · Original: ?Why Did He Love Me So??"
+ },
+ "99": {
+  "title": "Resgate sobre a cruz",
+  "tempo": 80,
+  "credits": "Letra: Antônio dos Santos Neves (1827–1874) · Música: Alexander Whishaw (1823–1882)"
+ },
+ "100": {
+  "title": "Substituição",
+  "tempo": 90,
+  "credits": "Letra: Anne Ross Cousin (1824–1906) Adap. Richard Holden (1828–1886) · Música: Ira David Sankey (1840–1908) · Original: ?O Christ, What Burdens?"
+ },
+ "101": {
+  "title": "A manhã gloriosa",
+  "tempo": 100,
+  "credits": "Letra e música: S. J. Graham (final Séc. XIX) · Original: ?The Golden Morning Is Fast Aproaching?"
+ },
+ "102": {
+  "title": "A vinda do Senhor",
+  "tempo": 100,
+  "credits": "Letra: Jerônimo Gueiros (1870–1953) · Música: John Robson Sweney (1837–1889)"
+ },
+ "103": {
+  "title": "Breve Jesus voltará!",
+  "tempo": 110,
+  "credits": "Letra: Jessie E. Strout (1846–1914) · Música: George E. Lee (1846–1875) · Original: ?Jesus is coming again?"
+ },
+ "104": {
+  "title": "Anelo da minha alma",
+  "tempo": 90,
+  "credits": "Letra e música: Vilma Almeida (1964–)"
+ },
+ "105": {
+  "title": "Doce esperança",
+  "tempo": 90,
+  "credits": "Letra: Jane L. Borthwick (1813–1897) Versão: Eunice Dias Rodrigues (1970–) · Música: Jean Julius Christian Sibelius (1865–1953) · Original: ?Be Still, My Soul?"
+ },
+ "106": {
+  "title": "Brevemente vem, Senhor!",
+  "tempo": 110,
+  "credits": "Letra: W. C. Gage · Música: Henry C. Work (1832–1884) · Original: ?O'er All the Land?"
+ },
+ "107": {
+  "title": "Coroai-o Rei dos reis",
+  "tempo": 110,
+  "credits": "Letra: Thomas Kelly (1769–1855) · Música: G. C. Stebbins (1846–1945) · Original: ?Crown Him?"
+ },
+ "108": {
+  "title": "Cristo não tarda a voltar",
+  "tempo": 83,
+  "credits": "Letra: El Nathan (1840–1901) · Música: J. Mc Granaham (1840–1907) · Original: ?Jesus is Coming?"
+ },
+ "109": {
+  "title": "Cristo volta brevemente!",
+  "tempo": 120,
+  "credits": "Música: Robert Lowry · Original: ?Shall We Know Each Other There??"
+ },
+ "110": {
+  "title": "Cristo volta, aleluia",
+  "tempo": 115,
+  "credits": "Letra: H. L. Turner (séc. XIX) · Música: J. Mc.Granahan (1840–1907) · Original: ?Christ Returneth?"
+ },
+ "111": {
+  "title": "Espero a manhã gloriosa",
+  "tempo": 100,
+  "credits": "Letra: W. G. Irvin · Música: James Henry Fillmore (1849–1936) · Original: ?Only Waiting?"
+ },
+ "112": {
+  "title": "Glória, aleluia, Cristo vem!",
+  "tempo": 110,
+  "credits": "Letra: Isaac Watts (1674–1748) · Música: Haendel (1685–1759) Arr. Lowell Mason (1792–1872) · Original: ?Joy to the World?"
+ },
+ "113": {
+  "title": "Gloriosa chamada",
+  "tempo": 100,
+  "credits": "Letra e música: J. M. Black (1856–1938) · Original: ?When the Roll is Called?"
+ },
+ "114": {
+  "title": "Guarda, quanto falta?",
+  "tempo": 90,
+  "credits": "Letra: Sidney S. Brewer (1804–1889) · Música: William B. Bradbury (1816–1868) · Original: ?Watchman, Tell Me?"
+ },
+ "115": {
+  "title": "Jesus à terra voltará",
+  "tempo": 95,
+  "credits": "Letra: (Let Every Lamp Be Burning) F. E. Belden (1858–1945) · Música: F. E. Belden (1858–1945)"
+ },
+ "116": {
+  "title": "Não desistir",
+  "tempo": 100,
+  "credits": "Letra: William Marion Runyan 1923 · Música: Chuck Fulmore · Original: ?Never Give Up?"
+ },
+ "117": {
+  "title": "O dia eu não sei",
+  "tempo": 105,
+  "credits": "Letra e música: F. E. Belden (1858–1945) · Original: ?We Know Not the Hour?"
+ },
+ "118": {
+  "title": "O dia final",
+  "tempo": 83,
+  "credits": "Letra e música: Juarez Pereira (1948–)"
+ },
+ "119": {
+  "title": "O eterno lar",
+  "tempo": 100,
+  "credits": "Letra e música: Elisa E. Hewitt (1851–1920) · Original: ?In a Little While We're Going Home?"
+ },
+ "120": {
+  "title": "O Rei vindouro",
+  "tempo": 100,
+  "credits": "Letra: (The Coming King Is at the Door) F. E. Belden (1858–1945) · Música: F. E. Belden (1858–1945)"
+ },
+ "121": {
+  "title": "Ó, que dia será!",
+  "tempo": 113,
+  "credits": "Letra: Jim Hill (1946–) Versão: Juarez Pereira* (1948–) · Música: Jim Hill (1946–) · Original: ?What a Day That Will Be?"
+ },
+ "122": {
+  "title": "Quando o Rei vier",
+  "tempo": 100,
+  "credits": "Letra: I. E. Landor (Séc. XIX) · Música: E. S. Lorenz (1854–1942) · Original: ?When the King Comes In?"
+ },
+ "123": {
+  "title": "Vi tocar trombetas",
+  "tempo": 100,
+  "credits": "Letra e música: Joacy Figueroa (1978–)"
+ },
+ "124": {
+  "title": "Triunfante, vem Jesus",
+  "tempo": 100,
+  "credits": "Letra: (Watchmen, on the Walls of Zion) Anônimo · Música: Thomas Hastings (1784–1872)"
+ },
+ "125": {
+  "title": "Vencendo vem Jesus",
+  "tempo": 100,
+  "credits": "Letra: Julia Ward Howe (1819–1910) John William Steffe (1830–1890) · Música: John William Steffe (1830–1890) · Original: ?Battle Hymn of the Republic?"
+ },
+ "127": {
+  "title": "Invocação ao espírito santo",
+  "tempo": 90,
+  "credits": "Letra: John Page Hopps (1834–1911) · Música: Georg Christoph Strattner (1650–1705) J. A. Freylinghausen (1670–1739) · Original: ?Posen?"
+ },
+ "128": {
+  "title": "Ó, divino preceptor!",
+  "tempo": 100,
+  "credits": "Letra: Andrew Reed (1787–1862) · Música: Arr. Louis M. Gottschalk (1829–1869) · Original: ?Holy Spirit, Light Divine?"
+ },
+ "129": {
+  "title": "O Santo Espírito desceu",
+  "tempo": 115,
+  "credits": "Música: John Willard Peterson (1921–2006) · Original: ?Come, Holy Spirit?"
+ },
+ "130": {
+  "title": "Suave espírito",
+  "tempo": 95,
+  "credits": "Letra e música: Doris Akers (1922–1995) · Original: ?Sweet, Sweet Spirit?"
+ },
+ "131": {
+  "title": "Ó, vem, espírito de amor",
+  "tempo": 120,
+  "credits": "Letra: Samuel Stennett (1727–1795) · Música: Thomas Hastings (1784–1872) · Original: ?Ma?estic Sweetness?"
+ },
+ "132": {
+  "title": "Vem, espírito eterno",
+  "tempo": 100,
+  "credits": "Música: Saltério Genebrino"
+ },
+ "133": {
+  "title": "A ovelha perdida",
+  "tempo": 83,
+  "credits": "Letra: Elizabeth C. Clephane (1830–1869) · Música: Ira D. Sankey (1840–1908) · Original: ?The Ninety and Nine?"
+ },
+ "134": {
+  "title": "A terna voz do Salvador",
+  "tempo": 90,
+  "credits": "Letra: William Hunter (1811–1877) · Música: Arr. J. H. Stockton (1813–1877) · Original: ?The Great Physician Now is Near?"
+ },
+ "135": {
+  "title": "A última hora",
+  "tempo": 105,
+  "credits": "Letra e música: João Diener (1909–1910) · Original: ?The Last Hour?"
+ },
+ "136": {
+  "title": "Amor glorioso",
+  "tempo": 87,
+  "credits": "Letra: William Spencer Walton (1850–1906) · Música: A. J. Gordon (1836–1895) · Original: ?Ais M?d und S?ndenelend?"
+ },
+ "137": {
+  "title": "A voz de Jesus",
+  "tempo": 83,
+  "credits": "Letra e música: C. Augustin Miles (1868–1946) · Original: ?In the Garden?"
+ },
+ "138": {
+  "title": "Amorável convite",
+  "tempo": 105,
+  "credits": "Letra: John Mason Neale (1818–1866) Adapt. Antônio de Campos Gonçalves (1899–1981) · Música: Arthur Seymour Sullivan (1842–1900) · Original: ?Come, ?e Faithful?"
+ },
+ "139": {
+  "title": "Atribulado coração",
+  "tempo": 105,
+  "credits": "Letra: W. H. Bellamy (1800–1866) · Música: William J. Kirkpatrick (1838–1921) · Original: ?Wait and Murmur Not?"
+ },
+ "140": {
+  "title": "Cristo me veio salvar",
+  "tempo": 83,
+  "credits": "Letra: Anônimo · Música: Emerson E. Hasty (1837–1898) · Original: ?Seeking for Me?"
+ },
+ "141": {
+  "title": "Cristo, só Cristo",
+  "tempo": 120,
+  "credits": "Letra e música: Mylon R. Lerve"
+ },
+ "142": {
+  "title": "Cristo salva",
+  "tempo": 110,
+  "credits": "Letra e música: John H. Stockton (1813–1877) · Original: ?He Will Save ?ou Now?"
+ },
+ "143": {
+  "title": "Dá Teu coração a Jesus",
+  "tempo": 90,
+  "credits": "Letra e música: C. H. Morris (1862–1929) · Original: ?Let Jesus Come Into ?our Heart?"
+ },
+ "144": {
+  "title": "Deixa a luz do Céu entrar",
+  "tempo": 105,
+  "credits": "Letra: Ada Blenkhorn (1858–1927) · Música: Chas H. Gabriel (1856–1932) · Original: ?Let the Sunshine In?"
+ },
+ "145": {
+  "title": "Deixa entrar o Rei da glória",
+  "tempo": 100,
+  "credits": "Letra: J. T. L. · Música: C. C. Williams"
+ },
+ "146": {
+  "title": "Despertado coração",
+  "tempo": 128,
+  "credits": "Letra: Charles Clinton Case (1843–1918) · Música: (Why Not Now) Charles Clinton Case (1843–1918)"
+ },
+ "147": {
+  "title": "Manso e suave",
+  "tempo": 60,
+  "credits": "Letra e música: Will. L. Thompson (1847–1909) · Original: ?Softly and Tenderly?"
+ },
+ "148": {
+  "title": "Importa renascer",
+  "tempo": 90,
+  "credits": "Letra: W. R. Sleeper (1819–1904) · Música: George C. Stebbins (1846–1945) · Original: ??e Must Be Born Again?"
+ },
+ "149": {
+  "title": "Jesus quer entrar",
+  "tempo": 105,
+  "credits": "Letra: Almir Rosa e Joan Sutton · Música: Ralph Carmichael (1927–1965) · Original: ?The Savior is Waiting?"
+ },
+ "150": {
+  "title": "Ó vem a Jesus",
+  "tempo": 150,
+  "credits": "Letra: S. O'maley Cluff (1837–1910) · Música: Ira D. Sankey (1840–1908) · Original: ?I am Praying for ?ou?"
+ },
+ "151": {
+  "title": "Ó, vinde à fonte",
+  "tempo": 110,
+  "credits": "Letra: Fanny J. Crosby (1823–1915) · Música: George C. Stebbins (1846–1945) · Original: ?Come to the Fountain?"
+ },
+ "152": {
+  "title": "Ouço o Salvador chamando",
+  "tempo": 85,
+  "credits": "Letra: Elisha A. Hoffman (1839–1929) · Música: John Samuel Norris (1844–1907) · Original: ?Follow All the Way?"
+ },
+ "153": {
+  "title": "Que fazes Tu por mim?",
+  "tempo": 100,
+  "credits": "Letra: Frances Ridley Havergal (1836–1879) Adap. Espanhol Robert Hawkey Moreton (1844–1917) · Música: William Lewis Rayner McCluer (Séc. XIX)"
+ },
+ "154": {
+  "title": "Realidade",
+  "tempo": 90,
+  "credits": "Letra: Horatius Bonar (1808–1889) Trad. H. Mary Wardlaw · Música: John Bacchus Dykes (1823–1876) · Original: ?Vo? Dilecti?"
+ },
+ "155": {
+  "title": "Teus pecados brancos se farão",
+  "tempo": 90,
+  "credits": "Letra: Fanny J. Crosby (1823–1915) · Música: William H. Doane (1832–1915) · Original: ?Though ?our Sins Be as Scarlet?"
+ },
+ "156": {
+  "title": "Um passo só",
+  "tempo": 90,
+  "credits": "Letra: Andres Saur · Música: W. H. Doane · Original: ?Only a Step to Jesus?"
+ },
+ "157": {
+  "title": "Segue-me, vem, segue-me",
+  "tempo": 100,
+  "credits": "Letra: William Marion Runyan 1923 · Música: Thomas Obediah Chislom 1923 · Original: ?Maryland?"
+ },
+ "158": {
+  "title": "Vem a Cristo",
+  "tempo": 100,
+  "credits": "Letra: Anônimo · Música: E. O. Excell (1851–1921) · Original: ?Come to Jesus Just Now?"
+ },
+ "159": {
+  "title": "Vida por um olhar",
+  "tempo": 100,
+  "credits": "Letra: Amélia M. Hull (1825–1884) · Música: Edward G. Taylor (1830–1887) · Original: ?Life in a Look?"
+ },
+ "160": {
+  "title": "Vinde a mim!",
+  "tempo": 90,
+  "credits": "Letra: Mary Abigail Rankin Johnson (1842–1905) · Música: J. Mcgranaham (1840–1907) · Original: ?Come, Oh, Come to Me?"
+ },
+ "161": {
+  "title": "Vem, alma cansada",
+  "tempo": 90,
+  "credits": "Letra: M. A. Bachelar (1829–) · Música: P. P. Bliss (1838–1876) · Original: ?Geh, Trockne Die Traenen?"
+ },
+ "162": {
+  "title": "Vinde, desconsolados",
+  "tempo": 110,
+  "credits": "Letra: Thomas Moore, 1816 · Música: Samuel Webbe, 1792 · Original: ?Come, ?e Disconsolate?"
+ },
+ "163": {
+  "title": "A mensagem de Deus",
+  "tempo": 95,
+  "credits": "Letra: Anônimo · Música: William J. Kirkpatrick (1838–1921) · Original: ?Jesus Saves?"
+ },
+ "164": {
+  "title": "Amor sem igual",
+  "tempo": 100,
+  "credits": "Letra: Trad. Alemão: Ernst Heinrich Gebhardt (1832–1899) · Música: Anônimo · Original: ?Ich Weiss Einen Strom?"
+ },
+ "165": {
+  "title": "Achei um grande amigo",
+  "tempo": 100,
+  "credits": "Letra: Charles William Fry (1837–1882) · Música: Melodia Tradicional Inglesa · Original: ?I've found a Friend in Jesus?"
+ },
+ "166": {
+  "title": "Alvo mais que a neve",
+  "tempo": 100,
+  "credits": "Letra: E. R. Latta (1839–1915) · Música: H. S. Perkins (1833–1914) · Original: ?Whiter Than Snow?"
+ },
+ "167": {
+  "title": "Cantarei de Jesus Cristo",
+  "tempo": 120,
+  "credits": "Letra: Philip P. Bliss (1838–1876) · Música: J. McGranahan (1840–1907) · Original: ?I Will Sing of my Redeemer?"
+ },
+ "168": {
+  "title": "Cristo, meu Salvador",
+  "tempo": 110,
+  "credits": "Letra: Lucy Larcom (1826–1893) · Música: Arthur S. Sullivan (1842–1900) · Original: ?The Christian Life?"
+ },
+ "169": {
+  "title": "Creio em milagres",
+  "tempo": 90,
+  "credits": "Letra: Carlton C. Buck · Música: John Willard Peterson (1921–2006) · Original: ?I Believe in Miracles?"
+ },
+ "170": {
+  "title": "Cristo salva o pecador",
+  "tempo": 95,
+  "credits": "Letra: Erdmann Neumeister (1671–1756) · Música: J. Mc.granahan (1840–1907) · Original: ?Christ Receiveth Sinful Men?"
+ },
+ "171": {
+  "title": "Em Deus há livre perdão",
+  "tempo": 90,
+  "credits": ""
+ },
+ "172": {
+  "title": "Deus buscou-me",
+  "tempo": 100,
+  "credits": "Letra: W. O. Lattimore (1844–1899) Adapt. Manoel da Silveira Porto Filho (1908–1988) · Música: Ira David Sankey (1840–1908) · Original: ?Long in Darkness?"
+ },
+ "173": {
+  "title": "Infinita graça",
+  "tempo": 90,
+  "credits": "Música: Melodia Tradicional Cubana · Original: ?According to Thy Loving Kindness?"
+ },
+ "174": {
+  "title": "Infinito amor",
+  "tempo": 68,
+  "credits": "Letra e música: Henry Barraclough (1891 1983) · Original: ?Ivory Palaces?"
+ },
+ "175": {
+  "title": "Graça de Deus",
+  "tempo": 75,
+  "credits": "Letra: Júlia Harriete Johnston (1849–1919) · Música: Daniel Brink Towner (1850–1919) · Original: ?Marvelous Grace?"
+ },
+ "176": {
+  "title": "Jesus é o Salvador",
+  "tempo": 105,
+  "credits": ""
+ },
+ "177": {
+  "title": "Jesus me remiu",
+  "tempo": 105,
+  "credits": "Letra: Fanny J. Crosby (1820–1915) · Música: W. J. Kirkpatrick (1838–1921) · Original: ?Redeemed?"
+ },
+ "178": {
+  "title": "Olha para Jesus",
+  "tempo": 75,
+  "credits": "Letra e música: Hellen H. Lemmei, 1922 · Original: ?Turn ?our Eyes Upon Jesus?"
+ },
+ "179": {
+  "title": "Maravilhosa graça",
+  "tempo": 115,
+  "credits": "Letra e música: Haldor Lillenas (1885–1959) · Original: ?Wonderful Grace of Jesus?"
+ },
+ "180": {
+  "title": "Meu nome em Suas mãos",
+  "tempo": 90,
+  "credits": "Letra e música: Marjorie Lewis Lloyd · Original: ?In His Hands? ?"
+ },
+ "181": {
+  "title": "Novo canto há em meu ser",
+  "tempo": 120,
+  "credits": "Letra e música: John Willard Peterson (1921–2006) · Original: ?There's a New Song in my Heart?"
+ },
+ "182": {
+  "title": "Para o Céu pela cruz irei",
+  "tempo": 100,
+  "credits": "Letra: Jessie Brown Pounds (1861–1921) · Música: Chas H. Gabriel (1856–1932) · Original: ?The Way of the Cross Leads Home?"
+ },
+ "183": {
+  "title": "Perfeita expiação",
+  "tempo": 80,
+  "credits": "Letra: Horatius Bonar (1808–1889) Trad. Sarah Poulton Kalley (1825–1907) · Música: Coral Alemão Arr. William Henry Havergal (1739–1870)"
+ },
+ "184": {
+  "title": "Para salvar-Te",
+  "tempo": 98,
+  "credits": "Letra: Ricardo Pitrowsky · Música: Sr. C. H. Morris · Original: ?What If It Were Today??"
+ },
+ "185": {
+  "title": "Preciosa graça",
+  "tempo": 90,
+  "credits": "Letra: John Newton (1725–1807) · Música: (Amazing Grace) Mel. Americana Harm. Edwin O. Excell (1851–1921)"
+ },
+ "186": {
+  "title": "Precioso sangue",
+  "tempo": 105,
+  "credits": "Letra: Versão: Evanildo Cruz Luz · Música: Robert Lowry (1826–1899) · Original: ?What Can Wash Away My Sin??"
+ },
+ "187": {
+  "title": "Redenção",
+  "tempo": 90,
+  "credits": "Letra: Ricardo Pitrowski (1891–1965) · Música: C. H. Morris (1862–1929)",
+  "intro": 1
+ },
+ "188": {
+  "title": "Rocha eterna",
+  "tempo": 100,
+  "credits": "Letra: Augustus M. Toplady (1740–1778) · Música: Thomas Hastings (1784–1872) · Original: ?Rock of Ages?"
+ },
+ "189": {
+  "title": "Salva-me também",
+  "tempo": 95,
+  "credits": "Letra: Fanny J. Crosby (1823–1915) · Música: William H. Doane (1832–1915) · Original: ?Pass Me Not?"
+ },
+ "190": {
+  "title": "Seu maravilhoso olhar",
+  "tempo": 75,
+  "credits": "Letra e música: John Willard Peterson (1921–2006)"
+ },
+ "191": {
+  "title": "Tocou-me",
+  "tempo": 90,
+  "credits": "Letra e música: William J. Gaither (1936–) · Original: ?He Touched Me?"
+ },
+ "192": {
+  "title": "Um novo nome lá na glória",
+  "tempo": 100,
+  "credits": "Letra: C. Austin Miles (1868–1946) · Música: C. Austin Miles · Original: ?A New Name in Glory?"
+ },
+ "193": {
+  "title": "Seu sangue tem poder",
+  "tempo": 100,
+  "credits": "Letra e música: Lewis E. Jones (1865–1936) · Original: ?There is Power in the Blood?"
+ },
+ "194": {
+  "title": "Ditoso dia",
+  "tempo": 100,
+  "credits": "Letra: E. F. Rimbault (1702–1751) · Música: E. F. Rimbault (1816–1876) · Original: ?O Happy Day! That Fi?ed My Choice?"
+ },
+ "195": {
+  "title": "A revelação da cruz",
+  "tempo": 100,
+  "credits": "Letra: R. E. Hudson (1843–1901) · Música: Isaac Watts (1674–1748) e R. E. Hudson (1843–1901) · Original: ?At the Cross?"
+ },
+ "196": {
+  "title": "Deus tem um plano",
+  "tempo": 90,
+  "credits": "Letra: Bo Backer Tradução: Joan Sutton · Música: Richard D. Baker (1927–2011) · Original: ?His Way Mine?"
+ },
+ "197": {
+  "title": "Eu pertenço ao meu Rei",
+  "tempo": 100,
+  "credits": "Letra: Ida Lilliard Reed (1865–1951) · Música: Joseph Lincoln Hall (1866–1930) · Original: ?I Belong to the King?"
+ },
+ "198": {
+  "title": "Eu venho a Ti, Senhor",
+  "tempo": 83,
+  "credits": "Letra: W. T. Sleeper (1819–1904) · Música: Geo C. Stebbins (1846–1945) · Original: ?Jesus, I Come?"
+ },
+ "199": {
+  "title": "Eu venho como estou",
+  "tempo": 68,
+  "credits": "Letra: Eliza H. Hamilton (séc. XIX) Trad. Sarah Poulton Kalley (1825–1907) · Música: Ira David Sankey (1840–1908) · Original: ?Take Me As I Am?"
+ },
+ "200": {
+  "title": "Louvores ao Teu nome",
+  "tempo": 80,
+  "credits": "Letra: Martin Nystrom (1959–) Versão: Evanilson Cruz Luz (1962–) · Música: Martin Nystrom (1959–) · Original: ?As the Deer?"
+ }
+}

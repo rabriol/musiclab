@@ -1,0 +1,4 @@
+# Imagens do hinário (material de terceiros): só no computador
+hinario/
+.venv/
+__pycache__/

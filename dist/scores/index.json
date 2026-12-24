@@ -20,19 +20,783 @@
   "title": "5 · Cantarei do amor de Deus"
  },
  {
+  "id": "hino-006",
+  "title": "6 · Cantos lá no Céu"
+ },
+ {
+  "id": "hino-007",
+  "title": "7 · Cristo é tudo para mim"
+ },
+ {
+  "id": "hino-008",
+  "title": "8 · Desejamos, ó Senhor"
+ },
+ {
+  "id": "hino-009",
+  "title": "9 · Deus poderoso"
+ },
+ {
+  "id": "hino-010",
+  "title": "10 · Deus sempre me ama"
+ },
+ {
+  "id": "hino-011",
+  "title": "11 · Eterno lar"
+ },
+ {
+  "id": "hino-012",
+  "title": "12 · Ele é Jeová"
+ },
+ {
+  "id": "hino-013",
+  "title": "13 · Exultação"
+ },
+ {
+  "id": "hino-014",
+  "title": "14 · Eu Te amo, meu Mestre"
+ },
+ {
+  "id": "hino-015",
+  "title": "15 · Fonte de toda bênção"
+ },
+ {
+  "id": "hino-016",
+  "title": "16 · Glória ao Homem-Deus"
+ },
+ {
+  "id": "hino-017",
+  "title": "17 · Gloriosa cidade"
+ },
+ {
+  "id": "hino-018",
+  "title": "18 · Grandioso és Tu"
+ },
+ {
+  "id": "hino-019",
+  "title": "19 · Glória ao Salvador"
+ },
+ {
+  "id": "hino-020",
+  "title": "20 · Hino de louvor"
+ },
+ {
+  "id": "hino-021",
+  "title": "21 · Jesus é melhor"
+ },
+ {
+  "id": "hino-022",
+  "title": "22 · Louvai a Cristo"
+ },
+ {
+  "id": "hino-023",
+  "title": "23 · Louvores a Jesus"
+ },
+ {
+  "id": "hino-024",
+  "title": "24 · Lindo és, meu Mestre"
+ },
+ {
+  "id": "hino-025",
+  "title": "25 · Louvamos-Te, ó Deus"
+ },
+ {
+  "id": "hino-026",
+  "title": "26 · Meu Deus e Criador"
+ },
+ {
+  "id": "hino-027",
+  "title": "27 · Meu Pai"
+ },
+ {
+  "id": "hino-028",
+  "title": "28 · Meu Salvador"
+ },
+ {
+  "id": "hino-029",
+  "title": "29 · Música celeste"
+ },
+ {
+  "id": "hino-030",
+  "title": "30 · O mundo é Teu, Senhor"
+ },
+ {
+  "id": "hino-031",
+  "title": "31 · O cântico dos salvos"
+ },
+ {
+  "id": "hino-032",
+  "title": "32 · O reino de Deus na Terra"
+ },
+ {
+  "id": "hino-033",
+  "title": "33 · O rubro manancial"
+ },
+ {
+  "id": "hino-034",
+  "title": "34 · Perdão, paz e poder"
+ },
+ {
+  "id": "hino-035",
+  "title": "35 · Precioso é Jesus para mim"
+ },
+ {
+  "id": "hino-036",
+  "title": "36 · Onipotente Rei"
+ },
+ {
+  "id": "hino-037",
+  "title": "37 · Saudai o nome de Jesus"
+ },
+ {
+  "id": "hino-038",
+  "title": "38 · Seguirei cantando"
+ },
+ {
+  "id": "hino-039",
+  "title": "39 · Santo, Santo, Santo"
+ },
+ {
+  "id": "hino-040",
+  "title": "40 · Tuas obras Te coroam"
+ },
+ {
+  "id": "hino-041",
+  "title": "41 · Tudo és p’ra mim"
+ },
+ {
+  "id": "hino-042",
+  "title": "42 · Vem à igreja comigo"
+ },
+ {
+  "id": "hino-043",
+  "title": "43 · Um belo hino"
+ },
+ {
+  "id": "hino-044",
+  "title": "44 · A tempo na escola"
+ },
+ {
+  "id": "hino-045",
+  "title": "45 · A Escola Sabatina"
+ },
+ {
+  "id": "hino-046",
+  "title": "46 · Rumo à Escola Sabatina"
+ },
+ {
+  "id": "hino-047",
+  "title": "47 · Adoração"
+ },
+ {
+  "id": "hino-048",
+  "title": "48 · Doxologia"
+ },
+ {
+  "id": "hino-049",
+  "title": "49 · Canção de louvor"
+ },
+ {
+  "id": "hino-050",
+  "title": "50 · Em Tuas mãos"
+ },
+ {
+  "id": "hino-051",
+  "title": "51 · Eu Te amo, ó Deus"
+ },
+ {
+  "id": "hino-052",
+  "title": "52 · Fala, Senhor, a nós"
+ },
+ {
+  "id": "hino-053",
+  "title": "53 · Prepara o nosso coração"
+ },
+ {
+  "id": "hino-054",
+  "title": "54 · Reunimo-nos no santo templo"
+ },
+ {
+  "id": "hino-055",
+  "title": "55 · Silêncio"
+ },
+ {
+  "id": "hino-056",
+  "title": "56 · Amigo, não saia sem Cristo"
+ },
+ {
   "id": "hino-057",
   "title": "57 · A melhor dádiva"
+ },
+ {
+  "id": "hino-058",
+  "title": "58 · Cantai alegremente a Deus"
+ },
+ {
+  "id": "hino-059",
+  "title": "59 · Ofertório"
+ },
+ {
+  "id": "hino-060",
+  "title": "60 · Soam as palavras"
+ },
+ {
+  "id": "hino-061",
+  "title": "61 · A lida semanal findou"
+ },
+ {
+  "id": "hino-062",
+  "title": "62 · A semana já passou"
+ },
+ {
+  "id": "hino-063",
+  "title": "63 · Bem-vindo o santo dia"
+ },
+ {
+  "id": "hino-064",
+  "title": "64 · Dia santo e divinal"
+ },
+ {
+  "id": "hino-065",
+  "title": "65 · Do santo sábado és Senhor"
+ },
+ {
+  "id": "hino-066",
+  "title": "66 · O dia do Senhor"
+ },
+ {
+  "id": "hino-067",
+  "title": "67 · Hoje é o dia do Senhor"
+ },
+ {
+  "id": "hino-068",
+  "title": "68 · Santo dia"
+ },
+ {
+  "id": "hino-069",
+  "title": "69 · Saudando o sábado"
+ },
+ {
+  "id": "hino-070",
+  "title": "70 · Bem de manhã"
+ },
+ {
+  "id": "hino-071",
+  "title": "71 · De manhã bem cedo"
+ },
+ {
+  "id": "hino-072",
+  "title": "72 · Senhor, Tu ouvirás"
+ },
+ {
+  "id": "hino-073",
+  "title": "73 · Cântico vespertino"
+ },
+ {
+  "id": "hino-074",
+  "title": "74 · Comigo habita"
+ },
+ {
+  "id": "hino-075",
+  "title": "75 · Fica comigo, Salvador"
+ },
+ {
+  "id": "hino-076",
+  "title": "76 · Desce o sol atrás dos montes"
+ },
+ {
+  "id": "hino-077",
+  "title": "77 · Oração noturna"
+ },
+ {
+  "id": "hino-078",
+  "title": "78 · Perdão, Senhor!"
+ },
+ {
+  "id": "hino-079",
+  "title": "79 · Amor perene"
+ },
+ {
+  "id": "hino-080",
+  "title": "80 · Deus excelso"
+ },
+ {
+  "id": "hino-081",
+  "title": "81 · Nasce Jesus"
+ },
+ {
+  "id": "hino-082",
+  "title": "82 · Numa noite azul"
+ },
+ {
+  "id": "hino-083",
+  "title": "83 · Noite de paz"
+ },
+ {
+  "id": "hino-084",
+  "title": "84 · Pequena vila de Belém"
+ },
+ {
+  "id": "hino-085",
+  "title": "85 · Glória a Deus nas alturas!"
+ },
+ {
+  "id": "hino-086",
+  "title": "86 · Contai-me a velha história"
+ },
+ {
+  "id": "hino-087",
+  "title": "87 · Conta-me a história de Cristo"
+ },
+ {
+  "id": "hino-088",
+  "title": "88 · A mensagem da cruz"
+ },
+ {
+  "id": "hino-089",
+  "title": "89 · Ao pé da cruz"
+ },
+ {
+  "id": "hino-090",
+  "title": "90 · Contemplação da cruz"
+ },
+ {
+  "id": "hino-091",
+  "title": "91 · Cristo no horto"
+ },
+ {
+  "id": "hino-092",
+  "title": "92 · Leva-me ao Calvário"
+ },
+ {
+  "id": "hino-093",
+  "title": "93 · Momentos preciosos"
+ },
+ {
+  "id": "hino-094",
+  "title": "94 · Monte do Calvário"
+ },
+ {
+  "id": "hino-095",
+  "title": "95 · Na cruz morri por Ti"
+ },
+ {
+  "id": "hino-096",
+  "title": "96 · Ó, fronte ensanguentada!"
+ },
+ {
+  "id": "hino-097",
+  "title": "97 · Olha a Jesus"
+ },
+ {
+  "id": "hino-098",
+  "title": "98 · Por que me amou assim?"
+ },
+ {
+  "id": "hino-099",
+  "title": "99 · Resgate sobre a cruz"
+ },
+ {
+  "id": "hino-100",
+  "title": "100 · Substituição"
+ },
+ {
+  "id": "hino-101",
+  "title": "101 · A manhã gloriosa"
+ },
+ {
+  "id": "hino-102",
+  "title": "102 · A vinda do Senhor"
+ },
+ {
+  "id": "hino-103",
+  "title": "103 · Breve Jesus voltará!"
+ },
+ {
+  "id": "hino-104",
+  "title": "104 · Anelo da minha alma"
+ },
+ {
+  "id": "hino-105",
+  "title": "105 · Doce esperança"
+ },
+ {
+  "id": "hino-106",
+  "title": "106 · Brevemente vem, Senhor!"
+ },
+ {
+  "id": "hino-107",
+  "title": "107 · Coroai-o Rei dos reis"
+ },
+ {
+  "id": "hino-108",
+  "title": "108 · Cristo não tarda a voltar"
+ },
+ {
+  "id": "hino-109",
+  "title": "109 · Cristo volta brevemente!"
+ },
+ {
+  "id": "hino-110",
+  "title": "110 · Cristo volta, aleluia"
+ },
+ {
+  "id": "hino-111",
+  "title": "111 · Espero a manhã gloriosa"
+ },
+ {
+  "id": "hino-112",
+  "title": "112 · Glória, aleluia, Cristo vem!"
+ },
+ {
+  "id": "hino-113",
+  "title": "113 · Gloriosa chamada"
+ },
+ {
+  "id": "hino-114",
+  "title": "114 · Guarda, quanto falta?"
+ },
+ {
+  "id": "hino-115",
+  "title": "115 · Jesus à terra voltará"
+ },
+ {
+  "id": "hino-116",
+  "title": "116 · Não desistir"
+ },
+ {
+  "id": "hino-117",
+  "title": "117 · O dia eu não sei"
+ },
+ {
+  "id": "hino-118",
+  "title": "118 · O dia final"
+ },
+ {
+  "id": "hino-119",
+  "title": "119 · O eterno lar"
+ },
+ {
+  "id": "hino-120",
+  "title": "120 · O Rei vindouro"
+ },
+ {
+  "id": "hino-121",
+  "title": "121 · Ó, que dia será!"
+ },
+ {
+  "id": "hino-122",
+  "title": "122 · Quando o Rei vier"
+ },
+ {
+  "id": "hino-123",
+  "title": "123 · Vi tocar trombetas"
+ },
+ {
+  "id": "hino-124",
+  "title": "124 · Triunfante, vem Jesus"
+ },
+ {
+  "id": "hino-125",
+  "title": "125 · Vencendo vem Jesus"
  },
  {
   "id": "hino-126",
   "title": "126 · A segunda vinda de Jesus"
  },
  {
-  "id": "escala-de-do-maior",
-  "title": "Escala de Dó maior"
+  "id": "hino-127",
+  "title": "127 · Invocação ao espírito santo"
  },
  {
-  "id": "escala-cromatica",
-  "title": "Escala cromática completa · Si♭ grave a Fá agudo"
+  "id": "hino-128",
+  "title": "128 · Ó, divino preceptor!"
+ },
+ {
+  "id": "hino-129",
+  "title": "129 · O Santo Espírito desceu"
+ },
+ {
+  "id": "hino-130",
+  "title": "130 · Suave espírito"
+ },
+ {
+  "id": "hino-131",
+  "title": "131 · Ó, vem, espírito de amor"
+ },
+ {
+  "id": "hino-132",
+  "title": "132 · Vem, espírito eterno"
+ },
+ {
+  "id": "hino-133",
+  "title": "133 · A ovelha perdida"
+ },
+ {
+  "id": "hino-134",
+  "title": "134 · A terna voz do Salvador"
+ },
+ {
+  "id": "hino-135",
+  "title": "135 · A última hora"
+ },
+ {
+  "id": "hino-136",
+  "title": "136 · Amor glorioso"
+ },
+ {
+  "id": "hino-137",
+  "title": "137 · A voz de Jesus"
+ },
+ {
+  "id": "hino-138",
+  "title": "138 · Amorável convite"
+ },
+ {
+  "id": "hino-139",
+  "title": "139 · Atribulado coração"
+ },
+ {
+  "id": "hino-140",
+  "title": "140 · Cristo me veio salvar"
+ },
+ {
+  "id": "hino-141",
+  "title": "141 · Cristo, só Cristo"
+ },
+ {
+  "id": "hino-142",
+  "title": "142 · Cristo salva"
+ },
+ {
+  "id": "hino-143",
+  "title": "143 · Dá Teu coração a Jesus"
+ },
+ {
+  "id": "hino-144",
+  "title": "144 · Deixa a luz do Céu entrar"
+ },
+ {
+  "id": "hino-145",
+  "title": "145 · Deixa entrar o Rei da glória"
+ },
+ {
+  "id": "hino-146",
+  "title": "146 · Despertado coração"
+ },
+ {
+  "id": "hino-147",
+  "title": "147 · Manso e suave"
+ },
+ {
+  "id": "hino-148",
+  "title": "148 · Importa renascer"
+ },
+ {
+  "id": "hino-149",
+  "title": "149 · Jesus quer entrar"
+ },
+ {
+  "id": "hino-150",
+  "title": "150 · Ó vem a Jesus"
+ },
+ {
+  "id": "hino-151",
+  "title": "151 · Ó, vinde à fonte"
+ },
+ {
+  "id": "hino-152",
+  "title": "152 · Ouço o Salvador chamando"
+ },
+ {
+  "id": "hino-153",
+  "title": "153 · Que fazes Tu por mim?"
+ },
+ {
+  "id": "hino-154",
+  "title": "154 · Realidade"
+ },
+ {
+  "id": "hino-155",
+  "title": "155 · Teus pecados brancos se farão"
+ },
+ {
+  "id": "hino-156",
+  "title": "156 · Um passo só"
+ },
+ {
+  "id": "hino-157",
+  "title": "157 · Segue-me, vem, segue-me"
+ },
+ {
+  "id": "hino-158",
+  "title": "158 · Vem a Cristo"
+ },
+ {
+  "id": "hino-159",
+  "title": "159 · Vida por um olhar"
+ },
+ {
+  "id": "hino-160",
+  "title": "160 · Vinde a mim!"
+ },
+ {
+  "id": "hino-161",
+  "title": "161 · Vem, alma cansada"
+ },
+ {
+  "id": "hino-162",
+  "title": "162 · Vinde, desconsolados"
+ },
+ {
+  "id": "hino-163",
+  "title": "163 · A mensagem de Deus"
+ },
+ {
+  "id": "hino-164",
+  "title": "164 · Amor sem igual"
+ },
+ {
+  "id": "hino-165",
+  "title": "165 · Achei um grande amigo"
+ },
+ {
+  "id": "hino-166",
+  "title": "166 · Alvo mais que a neve"
+ },
+ {
+  "id": "hino-167",
+  "title": "167 · Cantarei de Jesus Cristo"
+ },
+ {
+  "id": "hino-168",
+  "title": "168 · Cristo, meu Salvador"
+ },
+ {
+  "id": "hino-169",
+  "title": "169 · Creio em milagres"
+ },
+ {
+  "id": "hino-170",
+  "title": "170 · Cristo salva o pecador"
+ },
+ {
+  "id": "hino-171",
+  "title": "171 · Em Deus há livre perdão"
+ },
+ {
+  "id": "hino-172",
+  "title": "172 · Deus buscou-me"
+ },
+ {
+  "id": "hino-173",
+  "title": "173 · Infinita graça"
+ },
+ {
+  "id": "hino-174",
+  "title": "174 · Infinito amor"
+ },
+ {
+  "id": "hino-175",
+  "title": "175 · Graça de Deus"
+ },
+ {
+  "id": "hino-176",
+  "title": "176 · Jesus é o Salvador"
+ },
+ {
+  "id": "hino-177",
+  "title": "177 · Jesus me remiu"
+ },
+ {
+  "id": "hino-178",
+  "title": "178 · Olha para Jesus"
+ },
+ {
+  "id": "hino-179",
+  "title": "179 · Maravilhosa graça"
+ },
+ {
+  "id": "hino-180",
+  "title": "180 · Meu nome em Suas mãos"
+ },
+ {
+  "id": "hino-181",
+  "title": "181 · Novo canto há em meu ser"
+ },
+ {
+  "id": "hino-182",
+  "title": "182 · Para o Céu pela cruz irei"
+ },
+ {
+  "id": "hino-183",
+  "title": "183 · Perfeita expiação"
+ },
+ {
+  "id": "hino-184",
+  "title": "184 · Para salvar-Te"
+ },
+ {
+  "id": "hino-185",
+  "title": "185 · Preciosa graça"
+ },
+ {
+  "id": "hino-186",
+  "title": "186 · Precioso sangue"
+ },
+ {
+  "id": "hino-187",
+  "title": "187 · Redenção"
+ },
+ {
+  "id": "hino-188",
+  "title": "188 · Rocha eterna"
+ },
+ {
+  "id": "hino-189",
+  "title": "189 · Salva-me também"
+ },
+ {
+  "id": "hino-190",
+  "title": "190 · Seu maravilhoso olhar"
+ },
+ {
+  "id": "hino-191",
+  "title": "191 · Tocou-me"
+ },
+ {
+  "id": "hino-192",
+  "title": "192 · Um novo nome lá na glória"
+ },
+ {
+  "id": "hino-193",
+  "title": "193 · Seu sangue tem poder"
+ },
+ {
+  "id": "hino-194",
+  "title": "194 · Ditoso dia"
+ },
+ {
+  "id": "hino-195",
+  "title": "195 · A revelação da cruz"
+ },
+ {
+  "id": "hino-196",
+  "title": "196 · Deus tem um plano"
+ },
+ {
+  "id": "hino-197",
+  "title": "197 · Eu pertenço ao meu Rei"
+ },
+ {
+  "id": "hino-198",
+  "title": "198 · Eu venho a Ti, Senhor"
+ },
+ {
+  "id": "hino-199",
+  "title": "199 · Eu venho como estou"
+ },
+ {
+  "id": "hino-200",
+  "title": "200 · Louvores ao Teu nome"
  }
 ]

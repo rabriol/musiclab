@@ -85,6 +85,37 @@ function audioStatus(message=''){
   el.hidden=!message||(id==='player-status')!==scoring
  }
 }
+// Recorded samples every minor third; the notes between are the nearest one retuned.
+// Each instrument is [folder, lowest, highest sounding note]; Hinário is the piano.
+const banks={hinario:['piano',33,84],saxalto:['sons/alto_sax',49,80],saxtenor:['sons/tenor_sax',44,75],
+ clarinete:['sons/clarinet',50,82],trompete:['sons/trumpet',52,82],flauta:['sons/flute',60,93],
+ violino:['sons/violin',55,93],viola:['sons/viola',48,81],violoncelo:['sons/cello',36,69]}
+const noteFiles=['C','Db','D','Eb','E','F','Gb','G','Ab','A','Bb','B']
+const loaded={},loading={}
+// The guide shows the alto sax; in Partituras the selected instrument sounds.
+const bankName=()=>scoring?$('instrument').value:'saxalto'
+function loadBank(name){
+ const [folder,low,high]=banks[name],samples=loaded[name]??=new Map(),jobs=[]
+ for(let midi=Math.floor(low/3)*3;midi<=Math.floor((high+2)/3)*3;midi+=3){
+  // The piano files name the sharps (Ds4), the others the flats (Eb4).
+  const note=noteFiles[midi%12],file=(name==='hinario'?note.replace('Eb','Ds').replace('Gb','Fs'):note)+(Math.floor(midi/12)-1)
+  jobs.push({midi,url:folder+'/'+file+'.mp3'})
+ }
+ return loading[name]??=Promise.all(jobs.map(async({midi,url})=>{
+  try{
+   if(samples.has(midi))return
+   const response=await fetch(url)
+   if(!response.ok)throw Error(response.status)
+   const data=await response.arrayBuffer()
+   const buffer=await new Promise((done,fail)=>audio.decodeAudioData(data,done,fail))
+   const wave=buffer.getChannelData(0)
+   let peak=0
+   for(let i=0;i<wave.length;i+=10)peak=Math.max(peak,Math.abs(wave[i]))
+   samples.set(midi,{buffer,peak:peak||1})
+  }catch(error){console.warn('MusicLab: som',url,error)}
+ // A missing sample is tried again on the next tap.
+ })).then(()=>{if(samples.size<jobs.length)delete loading[name]})
+}
 async function prepareAudio(){
  // iOS defaults to an ambient session; explicit playback is more appropriate
  // for a music tutor and does not depend on the silent switch where supported.
@@ -108,6 +139,8 @@ async function prepareAudio(){
  }
  if(audio.state!=='running')throw Error('Áudio não ativado')
  wave??=audio.createPeriodicWave(new Float32Array(10),new Float32Array([0,1,.63,.42,.26,.13,.15,.08,.04,.03]))
+ // On a slow network, play the synthesized tone instead of making the person wait.
+ await Promise.race([loadBank(bankName()),new Promise(done=>setTimeout(done,4000))])
 }
 function silence(){
  for(const o of voices){o.disconnect();try{o.stop()}catch(e){}}
@@ -130,6 +163,10 @@ $('listen').onclick=async()=>{
  }catch(error){if(request===audioRequest)audioError(error)}
 }
 function sound(midi,t,seconds,level=1){
+ const samples=loaded[bankName()]
+ let near
+ for(const m of samples?.keys()??[])if(near===undefined||Math.abs(m-midi)<Math.abs(near-midi))near=m
+ if(near!==undefined)return sampleSound(samples.get(near),near,midi,t,seconds,level)
  const o=audio.createOscillator(),g=audio.createGain()
  o.frequency.value=440*2**((midi-69)/12)
  o.setPeriodicWave(wave)
@@ -143,10 +180,26 @@ function sound(midi,t,seconds,level=1){
  o.start(t)
  o.stop(t+seconds)
 }
+function sampleSound({buffer,peak},near,midi,t,seconds,level){
+ const piano=bankName()==='hinario'
+ // The instruments were recorded at different volumes: level them by their peak.
+ const volume=piano?level:.24*level/peak,release=piano?.25:.12
+ const o=audio.createBufferSource(),g=audio.createGain()
+ o.buffer=buffer
+ o.playbackRate.value=2**((midi-near)/12)
+ g.gain.setValueAtTime(volume,t)
+ g.gain.setValueAtTime(volume,t+seconds)
+ g.gain.exponentialRampToValueAtTime(.0001,t+seconds+release)
+ o.connect(g).connect(audio.destination)
+ voices.add(o)
+ o.onended=()=>{voices.delete(o);g.disconnect()}
+ o.start(t)
+ o.stop(t+seconds+release)
+}
 show()
 import('./model.js').then(m=>{highlight=m.highlight;focusKey=m.focusKey;show()}).catch(e=>{console.error(e);$('model').innerHTML='<p style="padding:90px 25px">Ative o WebGL no navegador para ver o sax 3D. O guia de dedos continua disponível.</p>'})
 
-import('./player.js?v=318').then(p=>p.start({$,show,spelling:useFlats=>{flats=useFlats},state:{get n(){return n},set n(v){n=v},get range(){return range},set range(v){range=v},get flats(){return flats},set flats(v){flats=v},get scoring(){return scoring},set scoring(v){scoring=v},get quiz(){return quiz},set quiz(v){quiz=v},get done(){return done},set done(v){done=v}},ranges,name,oct,prepareAudio,sound,silence,cancelAudition:()=>{audioRequest++},clearGuide:()=>{$('listen').disabled=true;highlight([]);$('hands').replaceChildren();$('extras').replaceChildren();$('note').textContent='—';$('alias').textContent='';$('oct').textContent='—';$('tip').textContent='Nenhuma nota nesta voz.'},audioStatus,audioError,audio:()=>audio,leaveHooks:hooks})).catch(e=>console.error('MusicLab: player',e))
+import('./player.js?v=332').then(p=>p.start({$,show,spelling:useFlats=>{flats=useFlats},state:{get n(){return n},set n(v){n=v},get range(){return range},set range(v){range=v},get flats(){return flats},set flats(v){flats=v},get scoring(){return scoring},set scoring(v){scoring=v},get quiz(){return quiz},set quiz(v){quiz=v},get done(){return done},set done(v){done=v}},ranges,name,oct,prepareAudio,sound,silence,cancelAudition:()=>{audioRequest++},clearGuide:()=>{$('listen').disabled=true;highlight([]);$('hands').replaceChildren();$('extras').replaceChildren();$('note').textContent='—';$('alias').textContent='';$('oct').textContent='—';$('tip').textContent='Nenhuma nota nesta voz.'},audioStatus,audioError,audio:()=>audio,leaveHooks:hooks})).catch(e=>console.error('MusicLab: player',e))
 
 // Close the "more options" menu when tapping outside it or pressing Escape.
 document.addEventListener('click',e=>{for(const d of document.querySelectorAll('details.more[open]'))if(!d.contains(e.target))d.open=false})

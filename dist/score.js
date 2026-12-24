@@ -58,6 +58,10 @@ export function load(json) {
   s.beats = beats
   s.measureTicks = beats * TICKS * 4 / unit
   s.pickup ??= 0
+  // bars: ticks where each measure after the first starts, only for scores whose measures
+  // are not all the same length. meters: [{t, meter}], changes of time signature.
+  s.bars ??= null
+  s.meters ??= []
   s.parsed = {}
   for (const [v, tokens] of Object.entries(s.voices)) s.parsed[v] = parseVoice(tokens)
   s.voiceOrder = s.staves.flatMap(st => st.voices)
@@ -67,11 +71,16 @@ export function load(json) {
   s.chords ??= []
   return s
 }
+export function meterAt(s, t) {
+  return s.meters.findLast(m => m.t <= t)?.meter ?? s.meter
+}
 export function measureOf(s, t) {
+  if (s.bars) return s.bars.filter(start => start <= t).length
   if (s.pickup) return t < s.pickup ? 0 : 1 + Math.floor((t - s.pickup) / s.measureTicks)
   return Math.floor(t / s.measureTicks)
 }
 export function measureStart(s, m) {
+  if (s.bars) return m === 0 ? 0 : s.bars[m - 1] ?? s.length
   if (s.pickup) return m === 0 ? 0 : s.pickup + (m - 1) * s.measureTicks
   return m * s.measureTicks
 }
@@ -251,20 +260,33 @@ export function toAbc(a, ranges, {chords = true, lyrics = true, verses = null} =
   const map = Object.fromEntries(a.voiceOrder.map(v => [v, []]))
   const sung = a.parsed[a.melody].filter(n => !n.rest)
   const body = []
+  const written = Object.fromEntries(a.voiceOrder.map(v => [v, a.meter]))
   for (const [from, to, t0, t1] of ranges) {
     const inLine = t0 === undefined
       ? n => { const m = measureOfArranged(a, n.t); return m >= from && m < to }
       : n => n.t >= t0 && n.t < t1
     // A line that ends inside a measure (before a phrase's pickup) has no barline.
     const midMeasure = t1 !== undefined && t1 !== arrangedMeasureStart(a, measureOfArranged(a, t1))
+    // A change right at the start of a line goes on its own field line: abcjs crashes on an
+    // inline [M:] that opens a line of a score with more than one voice.
+    const first = a.parsed[a.voiceOrder[0]].find(inLine)
+    if (first) {
+      const meter = meterAt(a, first.t % a.length)
+      if (a.voiceOrder.some(v => written[v] !== meter)) {
+        body.push('M:' + meter)
+        for (const v of a.voiceOrder) written[v] = meter
+      }
+    }
     for (const v of a.voiceOrder) {
       const notes = a.parsed[v].filter(inLine)
       map[v].push(...notes)
       let out = '', lastM = null, acc = {}, prev = null, tuplet = 0
-      const beat = a.meter.endsWith('/8') ? 18 : TICKS
       for (const n of notes) {
         const m = measureOfArranged(a, n.t)
         if (lastM !== null && m !== lastM) out += ' |'
+        const meter = meterAt(a, n.t % a.length)
+        const beat = meter.endsWith('/8') ? 18 : TICKS
+        if (meter !== written[v]) { out += ' [M:' + meter + ']'; written[v] = meter }
         if (m !== lastM) acc = {}
         // Notes shorter than a beat share a beam inside the same beat.
         const offset = t => t - arrangedMeasureStart(a, measureOfArranged(a, t))

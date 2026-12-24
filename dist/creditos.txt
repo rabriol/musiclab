@@ -7,3 +7,9 @@ Referência de acabamento: Yamaha YAS-480S. Modelo genérico, sem vínculo com o
 Iluminação HDRI: Studio Small 08 — Poly Haven, CC0
 https://polyhaven.com/a/studio_small_08
 Three.js e loaders — MIT, consulte LICENSE.txt.
+Som de piano: Salamander Grand Piano V3 — Alexander Holm
+CC BY 3.0 — https://creativecommons.org/licenses/by/3.0/
+Amostras em MP3 distribuídas pelo projeto Tone.js (https://tonejs.github.io/audio/salamander/), usadas em parte: uma a cada terça menor, de A1 a C6.
+Sons dos instrumentos (sons/): FluidR3 GM, de Frank Wen
+CC BY 3.0 — https://creativecommons.org/licenses/by/3.0/us/
+Amostras em MP3 do projeto midi-js-soundfonts (https://github.com/gleitz/midi-js-soundfonts), usadas em parte: uma a cada terça menor.
