@@ -163,8 +163,8 @@ export function setInstrument(id) {
   group.traverse(o => { if (o.isMesh && o.name.startsWith('touch_')) anchors[o.name.slice(6)] = {o, m: o.material} })
   pivot.add(group)
   ;[yaw, pitch] = VIEW[id]; tilt = TILT[id]; zoom = 1; offset = 0
-  el.querySelector('.i3-name').textContent = {hinario: 'Teclado', violino: 'Violino', viola: 'Viola de arco', violoncelo: 'Violoncelo', clarinete: 'Clarinete', trompete: 'Trompete', flauta: 'Flauta'}[id]
-  el.querySelector('.i3-sub').textContent = {hinario: 'Hinário · som de piano', violino: '4/4 · cordas Sol, Ré, Lá, Mi', viola: 'Clave de dó · cordas Dó, Sol, Ré, Lá',
+  el.querySelector('.i3-name').textContent = {hinario: 'Piano', violino: 'Violino', viola: 'Viola de arco', violoncelo: 'Violoncelo', clarinete: 'Clarinete', trompete: 'Trompete', flauta: 'Flauta'}[id]
+  el.querySelector('.i3-sub').textContent = {hinario: 'Teclado · quatro vozes do hino', violino: '4/4 · cordas Sol, Ré, Lá, Mi', viola: 'Clave de dó · cordas Dó, Sol, Ré, Lá',
     violoncelo: 'Clave de fá · cordas Dó, Sol, Ré, Lá', clarinete: 'Si♭ · sistema Boehm', trompete: 'Si♭ · três pistões', flauta: 'Em dó · sistema Boehm'}[id]
   el.querySelector('[data-view="keys"]').textContent = id === 'hinario' ? 'De cima' : 'Chaves'
   highlight([])
