@@ -2,8 +2,9 @@
 // and drives the sax guide with the voice the student follows.
 import {load, arrange, lines, toAbc, part, INSTRUMENTS, VOICE_NAMES, measureOfArranged, passMeasure,
   measureNumber, fifths, TICKS, validate} from './score.js?v=309'
+import {sides} from './float.js?v=318'
 
-const VERSION = 309
+const VERSION = 318
 export function start(app) {
   const {$, show, state, ranges, prepareAudio, sound, silence, audioStatus, audioError} = app
   let catalog = [], base = null, view = null, concert = null, a = null, events = []
@@ -375,8 +376,8 @@ export function start(app) {
   $('tempo-down').onclick = () => changeTempo(-1)
   $('tempo-up').onclick = () => changeTempo(1)
   // Score-only view: the whole score without the instrument (button and key P).
-  let scoreOnly = false
-  try { scoreOnly = localStorage.getItem('musiclab-score-layout') === 'full' } catch {}
+  let scoreOnly = true
+  try { scoreOnly = localStorage.getItem('musiclab-score-layout') !== 'above' } catch {}
   // In score-only view no instrument is shown, so Hinário is the only choice;
   // the instrument picked before comes back when the view is turned off.
   let instrumentBefore = null
@@ -402,21 +403,13 @@ export function start(app) {
   }
   $('score-only-toggle').onclick = toggleScoreOnly
 
-  // ---- Hymn search: number pad near the thumb, or the name -----------------
-  const plain = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+  // ---- Hymn search by number: number pad near the thumb --------------------
   const numberOf = c => (c.title.match(/^(\d+) ·/) ?? [])[1]
   function search(q) {
-    q = plain(q.trim())
     if (!q) return []
-    const scored = []
-    for (const c of catalog) {
-      const n = numberOf(c), title = plain(c.title)
-      let rank = null
-      if (/^\d+$/.test(q)) rank = n === q ? 0 : n?.startsWith(q) ? 1 : null
-      else if (title.includes(q)) rank = title.split(' · ').some(part => part.startsWith(q)) ? 2 : 3
-      if (rank !== null) scored.push([rank, Number(n ?? 1e9), c])
-    }
-    return scored.sort((x, y) => x[0] - y[0] || x[1] - y[1]).slice(0, 8).map(x => x[2])
+    return catalog.filter(c => numberOf(c)?.startsWith(q))
+      .sort((x, y) => (numberOf(y) === q) - (numberOf(x) === q) || numberOf(x) - numberOf(y))
+      .slice(0, 3)
   }
   function choose(c) {
     if ($('song').value !== c.id) { $('song').value = c.id; $('song').onchange() }
@@ -425,39 +418,41 @@ export function start(app) {
   }
   const np = $('numpad'), npButton = $('numpad-open'), npInput = $('np-value')
   let npFound = []
-  const npText = () => npInput.value.trim()
   function npRender() {
-    const q = npText(), numeric = /^\d*$/.test(q)
-    npInput.classList.toggle('name', !numeric)
-    npFound = q ? search(q).slice(0, numeric ? 3 : 4) : []
+    const q = npInput.value
+    npFound = search(q)
     const exact = npFound.some(c => numberOf(c) === q)
-    $('np-hint').textContent = !q ? 'Digite o número ou toque em ABC para buscar pelo nome'
+    $('np-hint').textContent = !q ? 'Digite o número do hino'
       : exact ? 'Toque em Abrir'
-      : npFound.length ? (numeric ? npFound.length + (npFound.length > 1 ? ' hinos começam assim' : ' hino começa assim') : npFound.length + (npFound.length > 1 ? ' hinos encontrados' : ' hino encontrado'))
-      : numeric ? 'O hino ' + q + ' não está no MusicLab' : 'Nenhum hino encontrado'
+      : npFound.length ? npFound.length + (npFound.length > 1 ? ' hinos começam assim' : ' hino começa assim')
+      : 'O hino ' + q + ' não está no MusicLab'
     $('np-matches').replaceChildren(...npFound.map((c, i) => {
       const li = document.createElement('li'), b = document.createElement('button'), n = numberOf(c)
       b.type = 'button'
       b.className = i === 0 ? 'first' : ''
       b.innerHTML = '<b></b><span></span>'
-      b.querySelector('b').textContent = n ?? '♪'
-      b.querySelector('span').textContent = n ? c.title.slice(n.length + 3) : c.title
+      b.querySelector('b').textContent = n
+      b.querySelector('span').textContent = c.title.slice(n.length + 3)
       b.onclick = () => { npClose(); choose(c) }
       li.append(b)
       return li
     }))
     $('np-go').disabled = !npFound.length
   }
-  // inputmode="none" keeps the tablet keyboard closed while the big keys are used;
-  // ABC switches to the system keyboard to type a name.
-  function npMode(text) {
-    npInput.inputMode = text ? 'text' : 'none'
-    $('np-abc').setAttribute('aria-pressed', String(text))
-    npInput.placeholder = text ? 'Nome do hino' : 'Nº'
+  // ---- Controls: one button that opens the bottom bar -------------------
+  const dock = $('dock'), dockButton = $('dock-toggle')
+  sides([dockButton, $('numpad-open')])
+  function setDock(open) {
+    dock.classList.toggle('open', open)
+    dockButton.setAttribute('aria-expanded', String(open))
+    dockButton.setAttribute('aria-label', open ? 'Esconder controles' : 'Mostrar controles')
+    if (!open) dock.querySelector('details').open = false
   }
-  function npOpen(first = '', text = false) {
+  // Only this button folds it back: playing, searching or touching the score don't.
+  dockButton.onclick = () => setDock(!dock.classList.contains('open'))
+
+  function npOpen(first = '') {
     npInput.value = first
-    npMode(text)
     np.hidden = false
     npButton.setAttribute('aria-expanded', 'true')
     document.querySelector('details.more[open]')?.removeAttribute('open')
@@ -482,39 +477,22 @@ export function start(app) {
   np.querySelector('.np-keys').onclick = e => { const k = e.target.closest('[data-key]'); if (k) npPress(k.dataset.key) }
   // Keep focus in the field when a key is tapped, so typing on a real keyboard keeps working.
   np.querySelector('.np-keys').onmousedown = e => e.preventDefault()
-  npInput.oninput = npRender
+  // A real keyboard can type too: keep up to three digits.
+  npInput.oninput = () => { npInput.value = npInput.value.replace(/\D/g, '').slice(0, 3); npRender() }
   npInput.onkeydown = e => {
     if (e.key === 'Enter') { e.preventDefault(); npGo() }
     else if (e.key === 'Escape') { e.preventDefault(); npClose() }
-  }
-  $('np-abc').onclick = () => {
-    const text = npInput.inputMode !== 'text'
-    npMode(text)
-    if (text && /^\d+$/.test(npText())) npInput.value = ''
-    npRender()
-    npInput.blur()
-    npInput.focus()
   }
   $('np-close').onclick = npClose
   document.addEventListener('click', e => {
     if (!np.hidden && !e.composedPath().some(el => el === np || el === npButton)) npClose()
   })
-  // Left or right hand: the pad moves to that side and remembers it.
-  function npSide(left, persist) {
-    document.body.classList.toggle('np-left', left)
-    $('np-side').textContent = left ? 'Lado direito →' : '← Lado esquerdo'
-    if (persist) try { localStorage.setItem('musiclab-numpad-side', left ? 'left' : 'right') } catch {}
-  }
-  try { npSide(localStorage.getItem('musiclab-numpad-side') === 'left') } catch { npSide(false) }
-  $('np-side').onclick = () => npSide(!document.body.classList.contains('np-left'), true)
-
-  // Shortcuts in Partituras: a digit opens the search with it, "/" opens it
-  // to type a name, "P" toggles the score-only view.
+  // Shortcuts in Partituras: a digit opens the search with it,
+  // "P" toggles the score-only view.
   document.addEventListener('keydown', e => {
     if (!state.scoring || !np.hidden || e.metaKey || e.ctrlKey || e.altKey) return
     if (e.target.closest?.('input,select,textarea,[contenteditable],#editor')) return
-    if (e.key === '/') { e.preventDefault(); npOpen('', true) }
-    else if (e.key === 'p' || e.key === 'P') toggleScoreOnly()
+    if (e.key === 'p' || e.key === 'P') toggleScoreOnly()
     else if (/^\d$/.test(e.key)) { e.preventDefault(); npOpen(e.key) }
   })
   $('edit-score').onclick = () => { if (base) openEditor(base.source) }
@@ -577,6 +555,6 @@ export function start(app) {
     if (!first) throw Error('Catálogo vazio')
     $('song').value = first.id
     await openScore(first.id)
-    if (byNumber || byId) $('scores').click()
+    $('scores').click()
   })().catch(e => { console.error(e); audioStatus('Não foi possível carregar as partituras.') })
 }
