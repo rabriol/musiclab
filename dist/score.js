@@ -109,7 +109,7 @@ export function validate(s) {
 // ---- Transposition -------------------------------------------------------
 // Interval as [diatonic steps, semitones].
 export const INSTRUMENTS = {
-  hinario:   {name:'Hinário', interval:[0,0]},
+  hinario:   {name:'Piano', interval:[0,0]},
   saxalto:   {name:'Sax alto em Mi♭', interval:[5,9], clef:'treble', range:[58,89], sax:true},
   saxtenor:  {name:'Sax tenor em Si♭', interval:[8,14], clef:'treble', range:[58,89], sax:true},
   clarinete: {name:'Clarinete em Si♭', interval:[1,2], clef:'treble', range:[52,84]},
