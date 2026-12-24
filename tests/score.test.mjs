@@ -70,7 +70,7 @@ test('mudança de fórmula no começo de uma linha não vai dentro da voz', () =
   assert.doesNotMatch(abc, /\[V:.\] \[M:/)
 })
 
-test('acorde numa voz só: desenha, transpõe a nota de cima e mantém o texto', () => {
+test('acorde numa voz só: desenha, transpõe inteiro e mantém o texto', () => {
   const h = load({title: 't', key: 'Bb', meter: '6/8', tempo: 90, staves: [{clef: 'treble', voices: ['R', 'R2']}],
     voices: {R: ['D4+Bb3+F3:18', 'F4:18'], R2: ['x:36']}})
   const a = arrange(h)
@@ -78,5 +78,7 @@ test('acorde numa voz só: desenha, transpõe a nota de cima e mantém o texto',
   assert.match(toAbc(a, lines(a)).abc, /x12/)
   assert.equal(noteToken(h.parsed.R[0]), 'D4+Bb3+F3:18')
   assert.equal(noteToken(h.parsed.R2[0]), 'x:36')
-  assert.equal(part(h, 'R', 'saxalto').parsed.R[0].also, undefined)
+  const sax = part(h, 'R', 'saxalto')
+  assert.equal(noteToken(sax.parsed.R[0]), 'B4+G4+D4:18')
+  assert.deepEqual(sax.voiceOrder, ['R', 'R2'])
 })

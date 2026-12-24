@@ -150,7 +150,9 @@ export function transposeKey(key, [steps, semis]) {
   }
   return name
 }
-// A one-staff part for an instrument, transposed and moved by octaves to fit its range.
+// The whole score as an instrument reads it: every voice stays, transposed to its key.
+// The followed voice (and whoever shares its staff) moves by octaves to fit the range,
+// and its staff takes the instrument's clef.
 export function part(s, voice, instrumentId, octave = null) {
   const inst = INSTRUMENTS[instrumentId]
   const [steps, semis] = inst.interval
@@ -163,13 +165,21 @@ export function part(s, voice, instrumentId, octave = null) {
       if (out < score) { score = out; best = k }
     }
   } else best = octave
-  const interval = [steps + 7 * best, semis + 12 * best]
-  const notes = s.parsed[voice].map(n => n.rest ? {...n} : {...n, also: undefined, ...transposePitch(n, interval), concert: n.midi})
-  const p = {...s, key: transposeKey(s.key, [steps, semis]), staves: [{clef: inst.clef, voices: [voice]}],
-    parsed: {[voice]: notes}, voiceOrder: [voice], melody: voice, octave: best, instrument: instrumentId,
-    // The lyrics belong to the melody; other voices are shown without them.
-    lyrics: voice === s.melody ? s.lyrics : [], verseCount: s.lyrics?.length ?? 0}
-  p.outOfRange = notes.filter(n => !n.rest && (n.midi < inst.range[0] || n.midi > inst.range[1])).map(n => measureNumber(s, measureOf(s, n.t)))
+  const followed = s.staves.find(st => st.voices.includes(voice))
+  // A note that would need a triple accidental is written with its neighbour's name.
+  const move = (p, k) => {
+    for (const extra of [0, 1, -1]) try { return transposePitch(p, [steps + 7 * k + extra, semis + 12 * k]) } catch (error) {
+      if (extra === -1) throw error
+    }
+  }
+  const parsed = Object.fromEntries(s.voiceOrder.map(v => {
+    const k = followed.voices.includes(v) ? best : 0
+    return [v, s.parsed[v].map(n => n.rest ? {...n}
+      : {...n, ...move(n, k), ...(n.also && {also: n.also.map(p => move(p, k))}), concert: n.midi})]
+  }))
+  const p = {...s, key: transposeKey(s.key, [steps, semis]), parsed, octave: best, instrument: instrumentId,
+    staves: s.staves.map(st => st === followed ? {...st, clef: inst.clef} : st)}
+  p.outOfRange = parsed[voice].filter(n => !n.rest && (n.midi < inst.range[0] || n.midi > inst.range[1])).map(n => measureNumber(s, measureOf(s, n.t)))
   // Chords follow the instrument's written key.
   if (steps || semis) p.chords = s.chords.map(c => ({...c, c: transposeChord(c.c, [steps, semis])}))
   return p

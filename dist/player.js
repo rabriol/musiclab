@@ -1,10 +1,10 @@
 // Score player: loads JSON scores, renders them with abcjs, plays the followed voice
 // and drives the sax guide with the voice the student follows.
 import {load, arrange, lines, toAbc, part, INSTRUMENTS, VOICE_NAMES, measureOfArranged, passMeasure,
-  measureNumber, fifths, TICKS, validate} from './score.js?v=337'
+  measureNumber, fifths, TICKS, validate} from './score.js?v=340'
 import {sides} from './float.js?v=318'
 
-const VERSION = 339
+const VERSION = 340
 export function start(app) {
   const {$, show, state, ranges, prepareAudio, sound, silence, audioStatus, audioError} = app
   let catalog = [], base = null, view = null, concert = null, a = null, events = []
