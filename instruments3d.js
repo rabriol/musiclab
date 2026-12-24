@@ -75,8 +75,15 @@ const FL_KEYS = {
 // ---- Scene -----------------------------------------------------------------
 let el, scene, cam, renderer, group, anchors = {}, current = [], marks = [], hidden = false
 let currentLabels = {}
-let yaw, pitch, zoom = 1, kind = null, extras = [], offset = 0, pivot
+let yaw, pitch, tilt, zoom = 1, kind = null, extras = [], offset = 0, pivot
 const VIEW = {violino: [-.32, .12], viola: [-.32, .12], violoncelo: [-.34, .1], clarinete: [-.55, .06], trompete: [-.38, .32], flauta: [-.25, .5]}
+// Perfil / Chaves / Verso, as on the sax: [yaw, pitch] of each preset.
+const SIDE = Math.PI / 2, BACK = Math.PI
+const STRING_VIEWS = {profile: [-SIDE, 0], keys: [0, 0], back: [BACK, 0]}
+const PRESETS = {violino: STRING_VIEWS, viola: STRING_VIEWS, violoncelo: STRING_VIEWS,
+  clarinete: {profile: [-SIDE, 0], keys: [0, 0], back: [BACK, 0]},
+  trompete: {profile: [0, 0], keys: [-.25, 1.05], back: [BACK, 0]},
+  flauta: {profile: [0, 0], keys: [0, .8], back: [BACK, 0]}}
 const TILT = {violino: -.1, viola: -.1, violoncelo: -.06, clarinete: -.22, trompete: 0, flauta: -.36}
 const M = {}
 function materials() {
@@ -129,7 +136,13 @@ export async function mount(container) {
   c.onpointerup = c.onpointercancel = () => last = null
   el.querySelector('.i3-plus').onclick = () => { zoom = Math.min(4, zoom * 1.3); draw() }
   el.querySelector('.i3-minus').onclick = () => { zoom = Math.max(.7, zoom / 1.3); if (zoom <= 1.01) offset = 0; draw() }
-  el.querySelector('.i3-reset').onclick = () => { [yaw, pitch] = VIEW[kind]; zoom = 1; offset = 0; draw() }
+  el.querySelector('.i3-reset').onclick = () => { [yaw, pitch] = VIEW[kind]; tilt = TILT[kind]; zoom = 1; offset = 0; draw() }
+  for (const b of el.querySelectorAll('[data-view]')) b.onclick = () => {
+    [yaw, pitch] = PRESETS[kind][b.dataset.view]
+    tilt = kind === 'flauta' ? TILT[kind] : 0 // the flute stays slanted so it fits the panel
+    zoom = kind === 'flauta' || kind === 'trompete' ? .7 : 1 // long ones would be cut at the sides
+    offset = 0; draw()
+  }
   el.querySelector('.i3-pins').onclick = e => {
     hidden = !hidden
     e.currentTarget.textContent = hidden ? 'Mostrar dedos' : 'Ocultar dedos'
@@ -149,7 +162,7 @@ export function setInstrument(id) {
     clarinete: buildClarinet, trompete: buildTrumpet, flauta: buildFlute}[id]()
   group.traverse(o => { if (o.isMesh && o.name.startsWith('touch_')) anchors[o.name.slice(6)] = {o, m: o.material} })
   pivot.add(group)
-  ;[yaw, pitch] = VIEW[id]; zoom = 1; offset = 0
+  ;[yaw, pitch] = VIEW[id]; tilt = TILT[id]; zoom = 1; offset = 0
   el.querySelector('.i3-name').textContent = {violino: 'Violino', viola: 'Viola de arco', violoncelo: 'Violoncelo', clarinete: 'Clarinete', trompete: 'Trompete', flauta: 'Flauta'}[id]
   el.querySelector('.i3-sub').textContent = {violino: '4/4 · cordas Sol, Ré, Lá, Mi', viola: 'Clave de dó · cordas Dó, Sol, Ré, Lá',
     violoncelo: 'Clave de fá · cordas Dó, Sol, Ré, Lá', clarinete: 'Si♭ · sistema Boehm', trompete: 'Si♭ · três pistões', flauta: 'Em dó · sistema Boehm'}[id]
@@ -163,7 +176,7 @@ function draw() {
   const r = Math.max(13.6, 9 * h / w) / zoom
   cam.left = -r * w / h; cam.right = -cam.left; cam.top = r; cam.bottom = -r
   cam.updateProjectionMatrix()
-  group.rotation.set(pitch, yaw, TILT[kind], 'ZXY')
+  group.rotation.set(pitch, yaw, tilt, 'ZXY')
   pivot.position.y = offset
   renderer.render(scene, cam)
   const used = []
