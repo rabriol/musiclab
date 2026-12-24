@@ -542,6 +542,9 @@ def convert(data, fanfare=False, skip=0):
 
 
 def score(number, data, meta):
+    if meta.get('piano'):  # arranjo de piano: acordes inteiros, lido à parte
+        from importar_piano import piano_score
+        return piano_score(number, data, meta)
     parts, warnings = convert(data, meta.get('fanfare', False), meta.get('intro', 0))
     for voice, old, new in meta.get('fix', []):
         joined = ' ' + ' '.join(parts['voices'][voice]) + ' '

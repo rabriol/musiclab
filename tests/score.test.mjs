@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {load, validate, arrange, part, lines, toAbc, INSTRUMENTS} from '../dist/score.js'
+import {load, validate, arrange, part, lines, toAbc, noteToken, INSTRUMENTS} from '../dist/score.js'
 
 const read = name => JSON.parse(readFileSync(new URL('../dist/scores/' + name + '.json', import.meta.url)))
 for (const entry of read('index')) {
@@ -68,4 +68,15 @@ test('mudança de fórmula no começo de uma linha não vai dentro da voz', () =
   const {abc} = toAbc(a, lines(a, 1))
   assert.match(abc, /\nM:2\/4\n\[V:S\]/)
   assert.doesNotMatch(abc, /\[V:.\] \[M:/)
+})
+
+test('acorde numa voz só: desenha, transpõe a nota de cima e mantém o texto', () => {
+  const h = load({title: 't', key: 'Bb', meter: '6/8', tempo: 90, staves: [{clef: 'treble', voices: ['R', 'R2']}],
+    voices: {R: ['D4+Bb3+F3:18', 'F4:18'], R2: ['x:36']}})
+  const a = arrange(h)
+  assert.match(toAbc(a, lines(a)).abc, /\[DB,F,\]6/)
+  assert.match(toAbc(a, lines(a)).abc, /x12/)
+  assert.equal(noteToken(h.parsed.R[0]), 'D4+Bb3+F3:18')
+  assert.equal(noteToken(h.parsed.R2[0]), 'x:36')
+  assert.equal(part(h, 'R', 'saxalto').parsed.R[0].also, undefined)
 })

@@ -36,7 +36,16 @@ const TP = {54:[1,2,3],55:[1,3],56:[2,3],57:[1,2],58:[1],59:[2],60:[],61:[1,2,3]
 const STRING_SETS = {
   violino: [['G', 'Sol', 55], ['D', 'Ré', 62], ['A', 'Lá', 69], ['E', 'Mi', 76]],
   viola: [['C', 'Dó', 48], ['G', 'Sol', 55], ['D', 'Ré', 62], ['A', 'Lá', 69]],
-  violoncelo: [['C', 'Dó', 36], ['G', 'Sol', 43], ['D', 'Ré', 50], ['A', 'Lá', 57]]
+  violoncelo: [['C', 'Dó', 36], ['G', 'Sol', 43], ['D', 'Ré', 50], ['A', 'Lá', 57]],
+  // Open strings in written pitch (an octave above the sound), lowest string first.
+  violao: [['E', 'Mi', 52], ['A', 'Lá', 57], ['D', 'Ré', 62], ['G', 'Sol', 67], ['B', 'Si', 71], ['E', 'Mi agudo', 76]],
+  baixo: [['E', 'Mi', 40], ['A', 'Lá', 45], ['D', 'Ré', 50], ['G', 'Sol', 55]]
+}
+const FRETTED = ['violao', 'baixo']
+// Lowest position: the highest string that reaches the note.
+function fretted(m) {
+  for (let i = STRINGS.length - 1; i >= 0; i--) if (m >= STRINGS[i][2]) return {string: i, fret: m - STRINGS[i][2]}
+  return null
 }
 let STRINGS = STRING_SETS.violino
 const BOWED = ['violino', 'viola', 'violoncelo']
@@ -76,15 +85,15 @@ const FL_KEYS = {
 let el, scene, cam, renderer, group, anchors = {}, current = [], marks = [], hidden = false
 let currentLabels = {}
 let yaw, pitch, tilt, zoom = 1, kind = null, extras = [], offset = 0, pivot
-const VIEW = {hinario: [0, -.72], violino: [-.32, .12], viola: [-.32, .12], violoncelo: [-.34, .1], clarinete: [-.55, .06], trompete: [-.38, .32], flauta: [-.25, .5]}
+const VIEW = {violao: [-.3, .1], baixo: [-.3, .1], hinario: [0, -.72], violino: [-.32, .12], viola: [-.32, .12], violoncelo: [-.34, .1], clarinete: [-.55, .06], trompete: [-.38, .32], flauta: [-.25, .5]}
 // Perfil / Chaves / Verso, as on the sax: [yaw, pitch] of each preset.
 const SIDE = Math.PI / 2, BACK = Math.PI
 const STRING_VIEWS = {profile: [-SIDE, 0], keys: [0, 0], back: [BACK, 0]}
-const PRESETS = {hinario: {profile: [-1.15, -.5], keys: [0, 0], back: [BACK, 0]}, violino: STRING_VIEWS, viola: STRING_VIEWS, violoncelo: STRING_VIEWS,
+const PRESETS = {violao: STRING_VIEWS, baixo: STRING_VIEWS, hinario: {profile: [-1.15, -.5], keys: [0, 0], back: [BACK, 0]}, violino: STRING_VIEWS, viola: STRING_VIEWS, violoncelo: STRING_VIEWS,
   clarinete: {profile: [-SIDE, 0], keys: [0, 0], back: [BACK, 0]},
   trompete: {profile: [0, 0], keys: [-.25, 1.05], back: [BACK, 0]},
   flauta: {profile: [0, 0], keys: [0, .8], back: [BACK, 0]}}
-const TILT = {hinario: 0, violino: -.1, viola: -.1, violoncelo: -.06, clarinete: -.22, trompete: 0, flauta: -.36}
+const TILT = {violao: -.1, baixo: -.1, hinario: 0, violino: -.1, viola: -.1, violoncelo: -.06, clarinete: -.22, trompete: 0, flauta: -.36}
 const M = {}
 function materials() {
   const std = (o) => new T.MeshStandardMaterial(o)
@@ -157,16 +166,16 @@ export function setInstrument(id) {
     group.traverse(o => { if (o.isMesh) o.geometry.dispose() })
   }
   anchors = {}; extras = []
-  if (BOWED.includes(id)) STRINGS = STRING_SETS[id]
-  group = {hinario: () => buildKeyboard(), violino: () => buildViolin(), viola: () => buildViolin({viola: true}), violoncelo: () => buildViolin({cello: true}),
+  if (BOWED.includes(id) || FRETTED.includes(id)) STRINGS = STRING_SETS[id]
+  group = {violao: () => buildFretted(), baixo: () => buildFretted(true), hinario: () => buildKeyboard(), violino: () => buildViolin(), viola: () => buildViolin({viola: true}), violoncelo: () => buildViolin({cello: true}),
     clarinete: buildClarinet, trompete: buildTrumpet, flauta: buildFlute}[id]()
   group.traverse(o => { if (o.isMesh && o.name.startsWith('touch_')) anchors[o.name.slice(6)] = {o, m: o.material} })
   pivot.add(group)
   ;[yaw, pitch] = VIEW[id]; tilt = TILT[id]; zoom = 1; offset = 0
-  el.querySelector('.i3-name').textContent = {hinario: 'Piano', violino: 'Violino', viola: 'Viola de arco', violoncelo: 'Violoncelo', clarinete: 'Clarinete', trompete: 'Trompete', flauta: 'Flauta'}[id]
-  el.querySelector('.i3-sub').textContent = {hinario: 'Teclado · quatro vozes do hino', violino: '4/4 · cordas Sol, Ré, Lá, Mi', viola: 'Clave de dó · cordas Dó, Sol, Ré, Lá',
+  el.querySelector('.i3-name').textContent = {violao: 'Violão', baixo: 'Baixo elétrico', hinario: 'Piano', violino: 'Violino', viola: 'Viola de arco', violoncelo: 'Violoncelo', clarinete: 'Clarinete', trompete: 'Trompete', flauta: 'Flauta'}[id]
+  el.querySelector('.i3-sub').textContent = {violao: 'Nylon · Mi, Lá, Ré, Sol, Si, Mi', baixo: 'Quatro cordas · Mi, Lá, Ré, Sol', hinario: 'Teclado · som de piano', violino: '4/4 · cordas Sol, Ré, Lá, Mi', viola: 'Clave de dó · cordas Dó, Sol, Ré, Lá',
     violoncelo: 'Clave de fá · cordas Dó, Sol, Ré, Lá', clarinete: 'Si♭ · sistema Boehm', trompete: 'Si♭ · três pistões', flauta: 'Em dó · sistema Boehm'}[id]
-  el.querySelector('[data-view="keys"]').textContent = id === 'hinario' ? 'De cima' : 'Chaves'
+  el.querySelector('[data-view="keys"]').textContent = id === 'hinario' ? 'De cima' : FRETTED.includes(id) ? 'Frente' : 'Chaves'
   highlight([])
 }
 
@@ -575,6 +584,76 @@ function violinPoint(i, step) {
   return n.clone().lerp(b, f).add(V(0, 0, .05))
 }
 
+// ---- Guitar and bass ----------------------------------------------------------
+let frets = []
+function buildFretted(bass = false) {
+  const g = new T.Group()
+  const nutY = bass ? 9.6 : 8.6, bridgeY = bass ? -8.6 : -6.6, L = nutY - bridgeY
+  const fretY = f => nutY - L * (1 - 2 ** (-f / 12))
+  const count = STRINGS.length, nutW = bass ? .9 : 1.15, bridgeW = bass ? 1.75 : 1.9
+  const x = (i, y) => (i / (count - 1) - .5) * (nutW + (bridgeW - nutW) * (nutY - y) / L)
+  const shape = pts => {
+    const s = new T.Shape(), P = pts.map(([a, b]) => new T.Vector2(a, b))
+    s.moveTo(P[0].x, P[0].y); s.splineThru(P.slice(1))
+    return s
+  }
+  const slab = (s, depth, mat, z) => {
+    const m = mesh(new T.ExtrudeGeometry(s, {depth, bevelEnabled: true, bevelThickness: .14, bevelSize: .12, bevelSegments: 4, curveSegments: 48}), mat)
+    m.position.z = z
+    g.add(m)
+    return m
+  }
+  // Body: the figure of eight of an acoustic guitar, or the two horns of an electric bass.
+  if (!bass) {
+    const half = [[0, -10.9], [2.5, -10.6], [4.1, -9.2], [4.45, -7.3], [3.9, -5.5], [2.9, -4.2], [2.75, -3.1], [3.3, -1.9], [3.35, -.6], [2.5, .5], [0, .9]]
+    const outline = [...half, ...half.slice(1, -1).reverse().map(([a, b]) => [-a, b]), [0, -10.9]]
+    slab(shape(outline), 1.3, M.wood, -.9)
+    slab(shape(outline.map(([a, b]) => [a * .94, (b + 5) * .95 - 5])), .06, new T.MeshPhysicalMaterial({color: 0xc98a3d, roughness: .35, clearcoat: 1}), .46)
+    g.add(disk(V(0, -2.2, .62), V(0, 0, 1), 1.35, .02, M.dark))
+    g.add(ring(V(0, -2.2, .64), V(0, 0, 1), 1.55, .09, M.ebony))
+    const br = mesh(new T.BoxGeometry(3.1, .55, .28), M.ebony); br.position.set(0, bridgeY, .72); g.add(br)
+  } else {
+    slab(shape([[0, -11.4], [2.4, -11.1], [3.7, -9.6], [3.5, -7.6], [2.5, -6], [2.4, -4.6], [3.2, -2.6], [3.0, -1.6], [2.0, -2.0], [1.0, -3.0],
+      [-1.0, -2.6], [-2.0, -.9], [-3.2, .9], [-3.9, .3], [-3.4, -2.4], [-2.6, -4.6], [-2.9, -6.4], [-3.9, -8.2], [-3.6, -10.1], [-2.2, -11.2], [0, -11.4]]),
+      .7, new T.MeshPhysicalMaterial({color: 0x7a1410, roughness: .3, clearcoat: 1, clearcoatRoughness: .1}), -.3)
+    for (const y of [-4.7, -6.8]) { const p = mesh(new T.BoxGeometry(2.3, .75, .3), M.ebony); p.position.set(0, y, .7); g.add(p) }
+    const br = mesh(new T.BoxGeometry(2.3, .7, .35), M.steel); br.position.set(0, bridgeY, .72); g.add(br)
+    for (const [a, b] of [[2.1, -7.9], [2.45, -9.2]]) g.add(disk(V(a, b, .75), V(0, 0, 1), .38, .4, M.steel))
+  }
+  // Neck, fingerboard, frets and position marks.
+  const boardEnd = fretY(bass ? 20 : 19)
+  const boardW = y => nutW + (bridgeW - nutW) * (nutY - y) / L + .34
+  const neck = shape([[-boardW(nutY) / 2, nutY], [-boardW(boardEnd) / 2, boardEnd]])
+  neck.lineTo(boardW(boardEnd) / 2, boardEnd); neck.lineTo(boardW(nutY) / 2, nutY); neck.closePath()
+  slab(neck, .5, M.wood, -.1)
+  const board = mesh(new T.ExtrudeGeometry(neck, {depth: .2, bevelEnabled: false}), M.ebony); board.position.z = .56; g.add(board)
+  for (let f = 1; f <= (bass ? 20 : 19); f++) g.add(cylinder(V(-boardW(fretY(f)) / 2, fretY(f), .78), V(boardW(fretY(f)) / 2, fretY(f), .78), .035, M.steel, 10))
+  for (const f of [3, 5, 7, 9, 12, 15, 17]) for (const a of f === 12 ? [-.3, .3] : [0]) g.add(disk(V(a, (fretY(f) + fretY(f - 1)) / 2, .77), V(0, 0, 1), .11, .02, M.pearl))
+  g.add(mesh(new T.BoxGeometry(boardW(nutY), .14, .3), M.pearl).translateY(nutY).translateZ(.8))
+  // Headstock with one tuner per string.
+  const half = count / 2, headH = bass ? 3.4 : 3
+  const head = shape([[-boardW(nutY) / 2, nutY], [-(bass ? .85 : 1.15), nutY + headH]])
+  head.lineTo(bass ? .85 : 1.15, nutY + headH); head.lineTo(boardW(nutY) / 2, nutY); head.closePath()
+  slab(head, .35, M.wood, .05)
+  frets = []
+  STRINGS.forEach((_, i) => {
+    const side = i < half ? -1 : 1, rank = i < half ? i : count - 1 - i
+    const y = nutY + .7 + rank * (bass ? 1.3 : .85), post = V(side * (bass ? .45 : .7), y, .65)
+    const b = V(x(i, bridgeY), bridgeY, .98), n = V(x(i, nutY), nutY, .95)
+    const r = (bass ? .06 : .03) * (1 - i / count * .55)
+    const mat = bass || i < 3 ? M.steel : M.gut
+    const string = cylinder(b, n, r, mat, 8); string.name = 'touch_string' + i
+    g.add(string, cylinder(n, post, r, mat, 8), disk(post, V(0, 0, 1), .11, .5, M.silver))
+    g.add(cylinder(V(post.x, y, .25), V(side * 1.55, y, .25), .07, M.silver, 10))
+    const knob = mesh(new T.SphereGeometry(.27, 20, 12), bass ? M.steel : M.pearl); knob.scale.set(.6, 1.1, .8); knob.position.set(side * 1.65, y, .25); g.add(knob)
+    frets.push({b, n})
+  })
+  g.userData.fretY = fretY
+  g.scale.setScalar(bass ? .95 : 1.02)
+  g.position.y = bass ? -.2 : -.3
+  return g
+}
+
 // ---- Public: show a written note ---------------------------------------------
 // Returns {title, lines, tip} for the info panel, or null when the note is out of the chart.
 // chord: for the keyboard, the other voices sounding with the note, as [{midi, hand, name}].
@@ -588,8 +667,8 @@ export function showNote(midi, chord = []) {
     const name = m => NAMES[m % 12] + (Math.floor(m / 12) - 1)
     const labels = Object.fromEntries(playable.map(n => [String(n.midi), [name(n.midi), n.hand === 'Mão esquerda', 1]]))
     highlight(playable.map(n => String(n.midi)), labels)
-    const hand = h => playable.filter(n => n.hand === h).map(n => (n.name ? n.name + ': ' : '') + name(n.midi)).join(', ')
-    return {title: chord.length ? 'Acorde das quatro vozes' : isBlack(midi) ? 'Tecla preta' : 'Tecla branca',
+    const hand = h => playable.filter(n => n.hand === h).map(n => (n.name && n.name !== h ? n.name + ': ' : '') + name(n.midi)).join(', ')
+    return {title: chord.length ? 'Notas tocadas juntas' : isBlack(midi) ? 'Tecla preta' : 'Tecla branca',
       lines: [['Mão esquerda', hand('Mão esquerda') || 'Livre'], ['Mão direita', hand('Mão direita') || 'Livre']],
       tip: 'O Dó central é o Dó4. Verde: mão direita; dourado: mão esquerda.'}
   }
@@ -625,6 +704,28 @@ export function showNote(midi, chord = []) {
       lines: [['Mão esquerda', left.map(k => FL_KEYS[k][1]).join(', ') || 'Livre'], ['Mão direita', right.map(k => FL_KEYS[k][1]).join(', ') || 'Livre']],
       tip: midi < 74 ? 'Sopre com o ar morno e lento. A chave do Mi♭ fica apertada em quase todas as notas.'
         : midi < 86 ? 'Mesma digitação da primeira oitava: dirija o ar um pouco mais para frente e mais rápido.' : 'Notas agudas: lábios mais fechados e ar mais rápido.'}
+  }
+  if (FRETTED.includes(kind)) {
+    for (const x of extras) { group.remove(x); x.geometry.dispose() }
+    extras = []
+    delete anchors.finger
+    const pos = fretted(midi)
+    if (!pos || pos.fret > 19) { highlight([]); return {title: 'Fora do braço', lines: [], tip: 'Essa nota fica fora do braço do instrumento.'} }
+    const {string, fret} = pos, {b, n} = frets[string], fretY = group.userData.fretY
+    // Press just behind the fret; an open string is only plucked, near the body.
+    const y = fret ? fretY(fret) + (fretY(fret - 1) - fretY(fret)) * .35 : kind === 'baixo' ? -5.7 : -3.2
+    const point = b.clone().lerp(n, (y - b.y) / (n.y - b.y))
+    const marker = mesh(new T.SphereGeometry(.24, 20, 12), M.mint, 'touch_finger')
+    marker.position.copy(point).add(V(0, 0, .12))
+    group.add(marker)
+    anchors.finger = {o: marker, m: M.mint}
+    extras.push(marker)
+    const low = string < STRINGS.length / 2
+    highlight(['finger', 'string' + string], {finger: [fret ? 'Casa ' + fret : 'Solta', false, low ? -1 : 1], ['string' + string]: [STRINGS[string][1], true, low ? 1 : -1]})
+    const finger = fret > 4 ? 'Mude a mão de posição' : ['Nenhum dedo', 'Dedo 1 (indicador)', 'Dedo 2 (médio)', 'Dedo 3 (anelar)', 'Dedo 4 (mínimo)'][fret]
+    return {title: 'Corda ' + STRINGS[string][1] + (fret ? ' · casa ' + fret : ' solta'),
+      lines: [['Corda', STRINGS[string][1] + ' (' + STRINGS[string][0] + ')'], ['Casa', fret ? String(fret) : 'Corda solta'], ['Mão esquerda', finger]],
+      tip: fret ? 'Aperte logo antes do traste, do lado da cabeça do braço, para a corda não trastejar.' : 'Toque a corda sem apertar nenhuma casa.'}
   }
   if (BOWED.includes(kind)) {
     for (const x of extras) { group.remove(x); x.geometry.dispose() }

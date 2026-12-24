@@ -1,10 +1,10 @@
 // Score player: loads JSON scores, renders them with abcjs, plays the followed voice
 // and drives the sax guide with the voice the student follows.
 import {load, arrange, lines, toAbc, part, INSTRUMENTS, VOICE_NAMES, measureOfArranged, passMeasure,
-  measureNumber, fifths, TICKS, validate} from './score.js?v=334'
+  measureNumber, fifths, TICKS, validate} from './score.js?v=337'
 import {sides} from './float.js?v=318'
 
-const VERSION = 334
+const VERSION = 339
 export function start(app) {
   const {$, show, state, ranges, prepareAudio, sound, silence, audioStatus, audioError} = app
   let catalog = [], base = null, view = null, concert = null, a = null, events = []
@@ -51,8 +51,11 @@ export function start(app) {
     $('voice').parentElement.hidden = base.voiceOrder.length < 2
     $('tempo').value = base.tempo ?? 90
     updateTempo()
+    bassVoice()
     build()
   }
+  // The bass starts on the lowest voice of the hymn; any other can still be chosen.
+  function bassVoice() { if (base && $('instrument').value === 'baixo') $('voice').value = base.voiceOrder.at(-1) }
 
   // "4 vozes" sounds every voice; the melody is the one followed on screen.
   function allVoices() { try { return localStorage.getItem('musiclab-all-voices') === 'yes' } catch { return false } }
@@ -85,7 +88,7 @@ export function start(app) {
     const panel = scoreOnly ? 'hinario' : inst
     const info = INSTRUMENTS[panel]
     // With the instrument on screen, the hymnal is played on a 3D keyboard.
-    const has3d = ['violino', 'viola', 'violoncelo', 'clarinete', 'trompete', 'flauta'].includes(panel) || panel === 'hinario' && !scoreOnly
+    const has3d = ['violino', 'viola', 'violoncelo', 'clarinete', 'trompete', 'flauta', 'violao', 'baixo'].includes(panel) || panel === 'hinario' && !scoreOnly
     // The tenor sax has the same keys and written fingerings as the alto: it uses the sax panel.
     const label = document.querySelector('#viewer > .instrument')
     label.querySelector('span').textContent = inst === 'saxtenor' ? 'Sax tenor' : 'Sax alto'
@@ -240,7 +243,8 @@ export function start(app) {
         chord = concert.voiceOrder.flatMap(v => {
           const n = concert.parsed[v].find(x => !x.rest && x.t <= at && at < x.t + x.d)
           const low = concert.staves.find(s => s.voices.includes(v))?.clef === 'bass'
-          return n ? [{midi: n.midi, hand: low ? 'Mão esquerda' : 'Mão direita', name: VOICE_NAMES[v]}] : []
+          return n ? [n, ...n.also ?? []].map((p, i) =>
+            ({midi: p.midi, hand: low ? 'Mão esquerda' : 'Mão direita', name: i ? '' : VOICE_NAMES[v]})) : []
         })
       }
       const info = m.showNote(note.midi, chord)
@@ -338,8 +342,11 @@ export function start(app) {
     const from = note.t + (remaining ? note.d - remaining : 0)
     // The followed voice alone, or all of them together, at their real pitch.
     const voices = together() ? concert.voiceOrder : [a.follow]
+    // Guitar and bass alone sound where the neck shows: an octave below the written part.
+    const fretted = !together() && INSTRUMENTS[$('instrument').value].fretted
     const level = voices.length > 1 ? .6 : 1
     for (const v of voices) for (const n of concert.parsed[v]) {
+      const played = fretted && !n.rest ? a.parsed[v][concert.parsed[v].indexOf(n)].midi - 12 : null
       if (n.rest || n.t + n.d <= from) continue
       // Tied notes sound as one.
       const previous = concert.parsed[v][concert.parsed[v].indexOf(n) - 1]
@@ -347,7 +354,10 @@ export function start(app) {
       let d = n.d, k = concert.parsed[v].indexOf(n)
       while (concert.parsed[v][k]?.tie && concert.parsed[v][k + 1]?.midi === n.midi) d += concert.parsed[v][++k].d
       const start = Math.max(n.t, from)
-      sound(n.midi, firstTime + (start - from) * lastUnit, (n.t + d - start) * lastUnit, level)
+      // A chord written in one voice sounds whole, each note a little softer.
+      const pitches = played !== null ? [played] : [n.midi, ...(n.also ?? []).map(p => p.midi)]
+      for (const midi of pitches)
+        sound(midi, firstTime + (start - from) * lastUnit, (n.t + d - start) * lastUnit, level / Math.sqrt(pitches.length))
     }
     ends.length = starts.length = events.length
     for (let j = index; j < events.length; j++) {
@@ -367,7 +377,8 @@ export function start(app) {
     else { display(); controls() }
   }
   app.leaveHooks.pause = pause
-  app.leaveHooks.sounding = () => state.scoring && events[index] ? (events[index].concert ?? events[index].midi) : null
+  app.leaveHooks.sounding = () => !state.scoring || !events[index] ? null
+    : INSTRUMENTS[$('instrument').value].fretted ? events[index].midi - 12 : events[index].concert ?? events[index].midi
 
   // ---- Controls ---------------------------------------------------------
   $('play').onclick = () => playing || pending ? pause() : play()
@@ -381,7 +392,7 @@ export function start(app) {
     rebuild()
   }
   $('instrument').replaceChildren(...Object.entries(INSTRUMENTS).map(([id, i]) => new Option(i.name, id)))
-  $('instrument').onchange = rebuild
+  $('instrument').onchange = () => { bassVoice(); rebuild() }
   $('song').onchange = async () => { pause(); try { await openScore($('song').value) } catch (error) { console.error(error); $('play').disabled = !events.length; audioStatus('Não foi possível carregar a partitura.') } }
   function updateTempo() {
     const tempo = $('tempo'), value = Number(tempo.value)
