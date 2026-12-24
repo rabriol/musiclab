@@ -1,6 +1,8 @@
 // MusicLab score model.
 // A score is JSON with voices written as "D4:12" tokens (pitch:ticks, quarter = 12 ticks).
 // "r:12" is a rest and a trailing "~" ties the note to the next one.
+// "D4+Bb3+F3:18" is a chord in one voice, highest note first (piano arrangements), and
+// "x:36" is a rest that is not drawn (a second layer with nothing to play).
 // Pitches are spelled explicitly (F#4, Bb3, E4); the key signature only affects display.
 
 export const TICKS = 12 // per quarter note
@@ -9,7 +11,7 @@ const SEMI = {C:0,D:2,E:4,F:5,G:7,A:9,B:11}
 const ACC = {'':0,'#':1,'##':2,'b':-1,'bb':-2,'n':0}
 const SHARP_ORDER = 'FCGDAEB'
 
-export const VOICE_NAMES = {S:'Soprano',A:'Contralto',T:'Tenor',B:'Baixo',M:'Melodia',R:'Mão direita',L:'Mão esquerda'}
+export const VOICE_NAMES = {S:'Soprano',A:'Contralto',T:'Tenor',B:'Baixo',M:'Melodia',R:'Mão direita',R2:'Mão direita (2ª voz)',L:'Mão esquerda'}
 
 export function parsePitch(text) {
   const m = /^([A-G])(##|bb|#|b|n)?(-?\d)$/.exec(text)
@@ -43,13 +45,19 @@ export function parseVoice(tokens) {
     const [p, d] = token.replace('~', '').split(':')
     const note = {t, d: Number(d), tie}
     if (!(note.d > 0)) throw Error('Duração inválida: ' + token)
-    if (p !== 'r') Object.assign(note, parsePitch(p))
-    else note.rest = true
+    if (p === 'r' || p === 'x') {
+      note.rest = true
+      if (p === 'x') note.hidden = true
+    } else {
+      const [top, ...also] = p.split('+').map(parsePitch)
+      Object.assign(note, top)
+      if (also.length) note.also = also
+    }
     t += note.d
     return note
   })
 }
-export const noteToken = n => (n.rest ? 'r' : pitchText(n)) + ':' + n.d + (n.tie ? '~' : '')
+export const noteToken = n => (n.rest ? (n.hidden ? 'x' : 'r') : [n, ...n.also ?? []].map(pitchText).join('+')) + ':' + n.d + (n.tie ? '~' : '')
 
 // Load a JSON score and derive everything the player needs.
 export function load(json) {
@@ -117,7 +125,9 @@ export const INSTRUMENTS = {
   flauta:    {name:'Flauta', interval:[0,0], clef:'treble', range:[60,93]},
   violino:   {name:'Violino', interval:[0,0], clef:'treble', range:[55,93]},
   viola:     {name:'Viola de arco', interval:[0,0], clef:'alto', range:[48,81]},
-  violoncelo:{name:'Violoncelo', interval:[0,0], clef:'bass', range:[36,69]}
+  violoncelo:{name:'Violoncelo', interval:[0,0], clef:'bass', range:[36,69]},
+  violao:    {name:'Violão', interval:[7,12], clef:'treble', range:[52,83], fretted:true},
+  baixo:     {name:'Baixo elétrico', interval:[7,12], clef:'bass', range:[40,67], fretted:true}
 }
 export function transposePitch(p, [steps, semis]) {
   const st = step(p) + steps
@@ -154,7 +164,7 @@ export function part(s, voice, instrumentId, octave = null) {
     }
   } else best = octave
   const interval = [steps + 7 * best, semis + 12 * best]
-  const notes = s.parsed[voice].map(n => n.rest ? {...n} : {...n, ...transposePitch(n, interval), concert: n.midi})
+  const notes = s.parsed[voice].map(n => n.rest ? {...n} : {...n, also: undefined, ...transposePitch(n, interval), concert: n.midi})
   const p = {...s, key: transposeKey(s.key, [steps, semis]), staves: [{clef: inst.clef, voices: [voice]}],
     parsed: {[voice]: notes}, voiceOrder: [voice], melody: voice, octave: best, instrument: instrumentId,
     // The lyrics belong to the melody; other voices are shown without them.
@@ -295,14 +305,15 @@ export function toAbc(a, ranges, {chords = true, lyrics = true, verses = null} =
         lastM = m
         let txt = ''
         if (chordAt.has(n.t) && owner.get(n.t) === v) txt += '"' + chordAt.get(n.t) + '"'
-        if (n.rest) txt += 'z'
-        else {
-          const k = n.letter + n.oct
-          const now = acc[k] ?? keyAcc[n.letter] ?? ''
-          if (n.acc !== now) txt += {'#':'^','##':'^^','b':'_','bb':'__','':'='}[n.acc]
-          acc[k] = n.acc
-          txt += abcPitch(n)
+        const written1 = p => {
+          const k = p.letter + p.oct
+          const now = acc[k] ?? keyAcc[p.letter] ?? ''
+          const sign = p.acc !== now ? {'#':'^','##':'^^','b':'_','bb':'__','':'='}[p.acc] : ''
+          acc[k] = p.acc
+          return sign + abcPitch(p)
         }
+        if (n.rest) txt += n.hidden ? 'x' : 'z'
+        else txt += n.also ? '[' + [n, ...n.also].map(written1).join('') + ']' : written1(n)
         // Triplets: durations that are not whole sixteenths (eighth triplet = 4 ticks)
         // are written as "(3" groups of three, at 3/2 of their real length.
         if (!tuplet && n.d % 3) { txt = '(3' + txt; tuplet = 3 }

@@ -89,7 +89,8 @@ function audioStatus(message=''){
 // Each instrument is [folder, lowest, highest sounding note]; 'hinario' is the id of the piano.
 const banks={hinario:['piano',33,84],saxalto:['sons/alto_sax',49,80],saxtenor:['sons/tenor_sax',44,75],
  clarinete:['sons/clarinet',50,82],trompete:['sons/trumpet',52,82],flauta:['sons/flute',60,93],
- violino:['sons/violin',55,93],viola:['sons/viola',48,81],violoncelo:['sons/cello',36,69]}
+ violino:['sons/violin',55,93],viola:['sons/viola',48,81],violoncelo:['sons/cello',36,69],
+ violao:['sons/guitar',40,71],baixo:['sons/bass',28,55]}
 const noteFiles=['C','Db','D','Eb','E','F','Gb','G','Ab','A','Bb','B']
 const loaded={},loading={}
 // The guide shows the alto sax; in Partituras the selected instrument sounds.
@@ -199,7 +200,7 @@ function sampleSound({buffer,peak},near,midi,t,seconds,level){
 show()
 import('./model.js').then(m=>{highlight=m.highlight;focusKey=m.focusKey;show()}).catch(e=>{console.error(e);$('model').innerHTML='<p style="padding:90px 25px">Ative o WebGL no navegador para ver o sax 3D. O guia de dedos continua disponível.</p>'})
 
-import('./player.js?v=334').then(p=>p.start({$,show,spelling:useFlats=>{flats=useFlats},state:{get n(){return n},set n(v){n=v},get range(){return range},set range(v){range=v},get flats(){return flats},set flats(v){flats=v},get scoring(){return scoring},set scoring(v){scoring=v},get quiz(){return quiz},set quiz(v){quiz=v},get done(){return done},set done(v){done=v}},ranges,name,oct,prepareAudio,sound,silence,cancelAudition:()=>{audioRequest++},clearGuide:()=>{$('listen').disabled=true;highlight([]);$('hands').replaceChildren();$('extras').replaceChildren();$('note').textContent='—';$('alias').textContent='';$('oct').textContent='—';$('tip').textContent='Nenhuma nota nesta voz.'},audioStatus,audioError,audio:()=>audio,leaveHooks:hooks})).catch(e=>console.error('MusicLab: player',e))
+import('./player.js?v=339').then(p=>p.start({$,show,spelling:useFlats=>{flats=useFlats},state:{get n(){return n},set n(v){n=v},get range(){return range},set range(v){range=v},get flats(){return flats},set flats(v){flats=v},get scoring(){return scoring},set scoring(v){scoring=v},get quiz(){return quiz},set quiz(v){quiz=v},get done(){return done},set done(v){done=v}},ranges,name,oct,prepareAudio,sound,silence,cancelAudition:()=>{audioRequest++},clearGuide:()=>{$('listen').disabled=true;highlight([]);$('hands').replaceChildren();$('extras').replaceChildren();$('note').textContent='—';$('alias').textContent='';$('oct').textContent='—';$('tip').textContent='Nenhuma nota nesta voz.'},audioStatus,audioError,audio:()=>audio,leaveHooks:hooks})).catch(e=>console.error('MusicLab: player',e))
 
 // Close the "more options" menu when tapping outside it or pressing Escape.
 document.addEventListener('click',e=>{for(const d of document.querySelectorAll('details.more[open]'))if(!d.contains(e.target))d.open=false})
